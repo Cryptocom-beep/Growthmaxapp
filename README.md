@@ -1,0 +1,2 @@
+# Growthmaxapp
+Growthmax Investment Platform

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080914">
+<title>GROWTHMAX | Digital Banking</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root{
+--bg:#080914;
+--card:#131626;
+--card2:#1b1e30;
+--gold:#f5bd3d;
+--white:#fff;
+--muted:#969bad;
+--green:#42d6a0;
+--red:#ff647d;
+--radius:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding-bottom:100px}
+header{
+height:82px;background:#090b16;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 20px;position:sticky;top:0;z-index:10;
+border-bottom:1px solid #ffffff10
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+width:48px;height:48px;border-radius:15px;
+background:linear-gradient(140deg,#393047,#171a29);
+display:grid;place-items:center;color:var(--gold);font-size:25px
+}
+.brand h2{font-size:20px;font-weight:800}
+.brand small{color:var(--gold);font-size:9px;letter-spacing:2px;font-weight:bold}
+.iconbtn{border:0;background:var(--card2);color:white;padding:13px;border-radius:14px;font-size:18px}
+.page{display:none;padding:24px 20px}
+.page.active{display:block}
+h1{font-size:25px;font-weight:800}
+h2{font-size:17px}
+h3{font-size:14px}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.card{background:var(--card);padding:20px;border-radius:var(--radius)}
+.section{margin-top:25px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.btn{
+border:0;padding:13px 18px;border-radius:13px;
+font-weight:800;font-size:12px
+}
+.primary{background:var(--gold);color:#15100a}
+.secondary{background:var(--card2);color:white}
+.outline{background:transparent;border:1px solid #ffffff30;color:white}
+.full{width:100%}
+.balance{
+background:radial-gradient(circle at 90% 0%,#80602c88,transparent 40%),
+linear-gradient(135deg,#292338,#111522);
+border:1px solid #f5bd3d40;
+border-radius:25px;padding:24px;
+}
+.balance strong{display:block;font-size:34px;margin:15px 0}
+.balance-meta{display:flex;justify-content:space-between;gap:10px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.action{
+background:var(--card);border:0;color:white;
+border-radius:17px;padding:15px 4px;
+display:flex;align-items:center;flex-direction:column;gap:10px;
+font-size:10px;font-weight:bold
+}
+.action i{font-size:20px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.stat{background:var(--card);padding:18px;border-radius:18px}
+.stat i{font-size:23px;color:var(--gold);margin-bottom:12px}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+.row{
+background:var(--card);padding:15px;margin-top:9px;
+border-radius:15px;display:flex;justify-content:space-between;
+align-items:center;gap:10px
+}
+.rowleft{display:flex;align-items:center;gap:12px}
+.rowicon{
+width:42px;height:42px;border-radius:13px;
+background:#f5bd3d20;color:var(--gold);
+display:grid;place-items:center
+}
+.row small{color:var(--muted);display:block;margin-top:4px;font-size:10px}
+.row strong{font-size:12px}
+.banner{
+min-height:160px;border-radius:22px;padding:22px;
+background:linear-gradient(100deg,#171b30dd,#111522bb),var(--banner);
+background-size:cover;background-position:center;
+display:flex;flex-direction:column;justify-content:center;gap:12px
+}
+.banner h2{font-size:23px;max-width:300px}
+.field{margin:15px 0}
+.field label{display:block;font-size:10px;color:var(--gold);margin-bottom:8px;font-weight:bold}
+.field input,.field select{
+width:100%;padding:15px;background:var(--card2);
+border:1px solid #ffffff15;border-radius:12px;color:white;outline:none
+}
+.field option{background:#171a29}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.tab{padding:10px 15px;border:0;border-radius:10px;background:var(--card2);color:white;white-space:nowrap}
+.tab.active{background:var(--gold);color:#111}
+.bottom{
+position:fixed;bottom:0;left:0;right:0;
+background:#101321f5;border-top:1px solid #ffffff15;
+display:flex;justify-content:space-around;
+padding:13px 3px 17px;z-index:20;
+max-width:1100px;margin:auto;border-radius:20px 20px 0 0
+}
+.nav{
+border:0;background:none;color:#9297aa;
+display:flex;flex-direction:column;align-items:center;gap:5px;
+font-size:9px;min-width:55px
+}
+.nav i{font-size:19px}
+.nav.active{color:var(--gold)}
+.modal{
+display:none;position:fixed;inset:0;background:#000b;
+z-index:50;align-items:flex-end;justify-content:center
+}
+.modal.show{display:flex}
+.modalbox{
+background:#171a29;padding:25px;width:100%;max-width:520px;
+border-radius:25px 25px 0 0;max-height:85vh;overflow:auto
+}
+.modalhead{display:flex;justify-content:space-between;margin-bottom:20px}
+.close{background:none;border:0;color:white;font-size:22px}
+.toast{
+position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+background:#292d40;padding:13px 20px;border-radius:12px;
+z-index:100;display:none;font-size:12px
+}
+.disclaimer{color:#9297aa;font-size:10px;line-height:1.6;margin-top:20px}
+@media(min-width:750px){
+.page{padding:35px}
+.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bottom{left:50%;transform:translateX(-50%);width:100%}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="brand">
+<div class="logo" id="logo">G</div>
+<div>
+<h2>GROWTHMAX</h2>
+<small>BANKING & INVESTMENT</small>
+</div>
+</div>
+<button class="iconbtn" onclick="navigate('profile')">
+<i class="fa-solid fa-user"></i>
+</button>
+</header>
+
+<!-- HOME -->
+<section class="page active" id="home">
+
+<div class="heading">
+<div>
+<p class="muted small">WELCOME BACK</p>
+<h1 id="welcome">Young 👋</h1>
+</div>
+<span class="gold"><i class="fa-solid fa-shield-halved"></i> PLUS</span>
+</div>
+
+<div class="balance">
+<div class="balance-meta">
+<span class="muted">Total available balance</span>
+<button class="iconbtn" onclick="toggleBalance()"><i class="fa-regular fa-eye" id="eye"></i></button>
+</div>
+<strong id="balance">$24,850.00</strong>
+<div class="balance-meta">
+<div><small class="muted">ACCOUNT NUMBER</small><br><b>2048 1092 7631</b></div>
+<div><small class="muted">ACCOUNT TYPE</small><br><b class="gold">GROWTHMAX PLUS</b></div>
+</div>
+<p class="disclaimer">DEMO BALANCE · No real funds are held or transferred.</p>
+</div>
+
+<div class="section">
+<div class="heading"><h2>Quick actions</h2></div>
+<div class="actions">
+<button class="action" onclick="openAction('Deposit')"><i class="fa-solid fa-plus"></i>Deposit</button>
+<button class="action" onclick="openAction('Withdraw')"><i class="fa-solid fa-arrow-up"></i>Withdraw</button>
+<button class="action" onclick="openAction('Transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer</button>
+<button class="action" onclick="openAction('Bills')"><i class="fa-solid fa-file-invoice"></i>Pay bills</button>
+<button class="action" onclick="navigate('cards')"><i class="fa-solid fa-credit-card"></i>Cards</button>
+<button class="action" onclick="navigate('giftcards')"><i class="fa-solid fa-gift"></i>Gift cards</button>
+<button class="action" onclick="navigate('beneficiaries')"><i class="fa-solid fa-users"></i>Beneficiaries</button>
+<button class="action" onclick="navigate('statements')"><i class="fa-solid fa-file-lines"></i>Statements</button>
+</div>
+</div>
+
+<div class="homegrid section">
+<div>
+<div class="heading"><h2>My finances</h2></div>
+<div class="grid">
+<div class="stat"><i class="fa-solid fa-wallet"></i><small class="muted">Wallet balance</small><strong>$8,450</strong></div>
+<div class="stat"><i class="fa-solid fa-chart-line"></i><small class="muted">Investments</small><strong>$16,400</strong></div>
+</div>
+<div class="section">
+<div class="heading"><h2>Portfolio</h2><button class="btn secondary" onclick="navigate('investments')">Explore</button></div>
+<div class="card">
+<p class="muted small">Total portfolio value</p>
+<h1 class="green" style="margin:12px 0">$16,400.00</h1>
+<p class="small muted">Illustrative portfolio value only.</p>
+</div>
+</div>
+</div>
+
+<div>
+<div class="banner section" id="homeBanner">
+<p class="gold small">GROW WITH PURPOSE</p>
+<h2>Make room for your next financial goal.</h2>
+<button class="btn primary" onclick="navigate('investments')">Explore investments →</button>
+</div>
+<div class="section">
+<div class="heading"><h2>Recent activity</h2><button class="btn secondary" onclick="navigate('activity')">See all</button></div>
+<div id="recent"></div>
+</div>
+</div>
+</div>
+<p class="disclaimer">Growthmax is currently a frontend demonstration. This interface does not provide banking services, accept deposits, execute transfers or guarantee investment returns.</p>
+</section>
+
+<!-- INVESTMENTS -->
+<section class="page" id="investments">
+<h1>Investments</h1>
+<p class="muted small">Explore your investment portfolio.</p>
+<div class="card section">
+<p class="muted">Portfolio value</p>
+<h1 class="green">$16,400.00</h1>
+<p class="disclaimer">Illustrative demo figure.</p>
+</div>
+<div class="grid section" id="plans"></div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="wallet">
+<h1>My Wallet</h1>
+<p class="muted small">Manage your available funds.</p>
+<div class="balance section">
+<p class="muted">Wallet balance</p>
+<h1>$8,450.00</h1>
+</div>
+<div class="actions section">
+<button class="action" onclick="openAction('Deposit')"><i class="fa-solid fa-plus"></i>Deposit</button>
+<button class="action" onclick="openAction('Withdraw')"><i class="fa-solid fa-arrow-up"></i>Withdraw</button>
+<button class="action" onclick="openAction('Transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer</button>
+<button class="action" onclick="navigate('activity')"><i class="fa-solid fa-clock"></i>History</button>
+</div>
+<div class="section">
+<h2>Wallet information</h2>
+<div class="row"><span>Currency</span><b>USD</b></div>
+<div class="row"><span>Account status</span><b class="green">Preview</b></div>
+<div class="row"><span>Account type</span><b>Personal</b></div>
+</div>
+</section>
+
+<!-- CARDS -->
+<section class="page" id="cards">
+<h1>My Cards</h1>
+<p class="muted small">Manage your payment cards.</p>
+<div class="card section" style="background:linear-gradient(135deg,#493c25,#171a29)">
+<i class="fa-solid fa-sim-card gold"></i>
+<h2 style="margin-top:35px">GROWTHMAX</h2>
+<h3 style="margin:25px 0;letter-spacing:3px">•••• •••• •••• 4821</h3>
+<div class="balance-meta"><span>DEMO CARD</span><b>VIRTUAL</b></div>
+</div>
+<div class="row"><span>Card settings</span><button class="btn secondary" onclick="openAction('Card settings')">Manage</button></div>
+<div class="row"><span>Freeze card</span><button class="btn secondary" onclick="openAction('Freeze card')">Manage</button></div>
+<div class="row"><span>Spending limits</span><button class="btn secondary" onclick="openAction('Spending limits')">Manage</button></div>
+<button class="btn primary full section" onclick="openAction('Request card')">Request a card</button>
+</section>
+
+<!-- ACTIVITY -->
+<section class="page" id="activity">
+<h1>Transaction history</h1>
+<p class="muted small">Review your account activity.</p>
+<div class="tabs">
+<button class="tab active" onclick="filterActivity('all',this)">All</button>
+<button class="tab" onclick="filterActivity('credit',this)">Credits</button>
+<button class="tab" onclick="filterActivity('debit',this)">Debits</button>
+</div>
+<div id="transactions"></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="page" id="notifications">
+<h1>Notifications</h1>
+<div class="row"><div><b>Welcome to Growthmax</b><small>Account interface preview</small></div><i class="fa-solid fa-bell gold"></i></div>
+<div class="row"><div><b>Security reminder</b><small>Protect your account credentials.</small></div><i class="fa-solid fa-shield gold"></i></div>
+<div class="row"><div><b>Investment update</b><small>Sample notification.</small></div><i class="fa-solid fa-chart-line gold"></i></div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+<h1>My Profile</h1>
+<div class="card section">
+<div class="logo" id="profileImage">Y</div>
+<h2 style="margin-top:15px" id="profileName">Young</h2>
+<p class="muted small">Growthmax customer preview</p>
+</div>
+<div class="field"><label>FULL NAME</label><input id="fullName" placeholder="Your full name"></div>
+<div class="field"><label>EMAIL ADDRESS</label><input type="email" placeholder="Your email address"></div>
+<button class="btn primary full" onclick="saveProfile()">Save profile</button>
+<div class="section">
+<button class="btn secondary full" onclick="navigate('security')">Security settings</button>
+<button class="btn secondary full" style="margin-top:10px" onclick="navigate('support')">Customer support</button>
+<button class="btn secondary full" style="margin-top:10px" onclick="navigate('settings')">Account settings</button>
+</div>
+</section>
+
+<!-- SECURITY -->
+<section class="page" id="security">
+<h1>Security Centre</h1>
+<div class="row"><span>Two-factor authentication</span><button class="btn secondary" onclick="openAction('Two-factor authentication')">Configure</button></div>
+<div class="row"><span>Change password</span><button class="btn secondary" onclick="openAction('Change password')">Update</button></div>
+<div class="row"><span>Login activity</span><button class="btn secondary" onclick="openAction('Login activity')">View</button></div>
+<div class="row"><span>Device management</span><button class="btn secondary" onclick="openAction('Devices')">Manage</button></div>
+</section>
+
+<!-- GIFT CARDS -->
+<section class="page" id="giftcards">
+<h1>Gift Cards</h1>
+<p class="muted small">Gift card service preview.</p>
+<div class="grid section">
+<div class="card"><i class="fa-solid fa-gift gold"></i><h3>Shopping cards</h3><button class="btn primary full section" onclick="openAction('Shopping gift cards')">Explore</button></div>
+<div class="card"><i class="fa-solid fa-ticket gold"></i><h3>Lifestyle cards</h3><button class="btn primary full section" onclick="openAction('Lifestyle gift cards')">Explore</button></div>
+</div>
+</section>
+
+<!-- BENEFICIARIES -->
+<section class="page" id="beneficiaries">
+<h1>Beneficiaries</h1>
+<p class="muted small">Manage saved recipients.</p>
+<button class="btn primary full section" onclick="openAction('Add beneficiary')">Add beneficiary +</button>
+<div class="row"><span>No saved beneficiaries</span><i class="fa-solid fa-users gold"></i></div>
+</section>
+
+<!-- STATEMENTS -->
+<section class="page" id="statements">
+<h1>Statements</h1>
+<p class="muted small">Account documents and reports.</p>
+<div class="row"><span>Monthly statement</span><button class="btn secondary" onclick="openAction('Monthly statement')">View</button></div>
+<div class="row"><span>Annual summary</span><button class="btn secondary" onclick="openAction('Annual summary')">View</button></div>
+<div class="row"><span>Investment report</span><button class="btn secondary" onclick="openAction('Investment report')">View</button></div>
+</section>
+
+<!-- SUPPORT -->
+<section class="page" id="support">
+<h1>Help & Support</h1>
+<div class="field"><label>YOUR MESSAGE</label><input id="supportMessage" placeholder="How can we help?"></div>
+<button class="btn primary full" onclick="sendSupport()">Send message</button>
+<div class="row"><span>Frequently asked questions</span><button class="btn secondary" onclick="openAction('FAQs')">Open</button></div>
+<div class="row"><span>Contact support</span><button class="btn secondary" onclick="openAction('Contact support')">Contact</button></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<h1>Settings</h1>
+<div class="row"><span>Language</span><b>English</b></div>
+<div class="row"><span>Currency</span><b>USD</b></div>
+<div class="row"><span>Privacy</span><button class="btn secondary" onclick="openAction('Privacy settings')">Manage</button></div>
+<div class="row"><span>Terms and conditions</span><button class="btn secondary" onclick="openAction('Terms')">View</button></div>
+</section>
+
+<nav class="bottom">
+<button class="nav active" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button>
+<button class="nav" onclick="navigate('investments')"><i class="fa-solid fa-chart-line"></i>Invest</button>
+<button class="nav" onclick="navigate('wallet')"><i class="fa-solid fa-wallet"></i>Wallet</button>
+<button class="nav" onclick="navigate('activity')"><i class="fa-solid fa-clock-rotate-left"></i>Activity</button>
+<button class="nav" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button>
+</nav>
+
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modalbox">
+<div class="modalhead"><h2 id="modalTitle">Action</h2><button class="close" onclick="closeModal()">×</button></div>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ===================================
+   GROWTHMAX IMAGE URL CONFIGURATION
+   Add your public Supabase image URLs.
+   =================================== */
+
+const GROWTHMAX_IMAGES={
+logo:"",
+heroHome:"",
+investmentProperty:"",
+investmentGrowth:"",
+investmentFixed:"",
+profileAvatar:"",
+giftcardShopping:"",
+giftcardLifestyle:""
+};
+
+/* Apply image URLs */
+
+function applyImages(){
+if(GROWTHMAX_IMAGES.logo){
+document.getElementById('logo').innerHTML=
+`<img src="${GROWTHMAX_IMAGES.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+}
+if(GROWTHMAX_IMAGES.heroHome){
+document.getElementById('homeBanner').style.setProperty('--banner',`url("${GROWTHMAX_IMAGES.heroHome}")`);
+}
+if(GROWTHMAX_IMAGES.profileAvatar){
+document.getElementById('profileImage').innerHTML=
+`<img src="${GROWTHMAX_IMAGES.profileAvatar}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+}
+}
+
+const records=[
+{type:'credit',name:'Deposit received',amount:'+$2,000.00',date:'Demo transaction'},
+{type:'debit',name:'Withdrawal request',amount:'-$350.00',date:'Demo transaction'},
+{type:'debit',name:'Investment allocation',amount:'-$1,000.00',date:'Demo transaction'},
+{type:'credit',name:'Reward credit',amount:'+$45.00',date:'Demo transaction'},
+{type:'debit',name:'Transfer sent',amount:'-$120.00',date:'Demo transaction'}
+];
+
+const products=[
+['Fixed Income Preview','fa-building-columns','6–12 months'],
+['Growth Portfolio Preview','fa-chart-line','Flexible'],
+['Real Assets Preview','fa-city','Long term']
+];
+
+function navigate(page){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+const nav=[...document.querySelectorAll('.nav')].find(n=>n.getAttribute('onclick')?.includes(page));
+if(nav)nav.classList.add('active');
+window.scrollTo(0,0);
+}
+
+let visible=true;
+function toggleBalance(){
+visible=!visible;
+document.getElementById('balance').textContent=visible?'$24,850.00':'••••••••';
+document.getElementById('eye').className=visible?'fa-regular fa-eye':'fa-regular fa-eye-slash';
+}
+
+function notify(message){
+const t=document.getElementById('toast');
+t.textContent=message;
+t.style.display='block';
+setTimeout(()=>t.style.display='none',2500);
+}
+
+function openAction(type){
+let fields='';
+if(['Deposit','Withdraw','Transfer','Bills'].includes(type)){
+fields=`
+<p class="muted small">Demonstration only. No money will move.</p>
+<div class="field"><label>AMOUNT</label><input id="actionAmount" type="number" min="0" placeholder="Enter amount"></div>
+${type==='Transfer'?'<div class="field"><label>RECIPIENT ACCOUNT</label><input placeholder="Account number"></div>':''}
+${type==='Bills'?'<div class="field"><label>BILL TYPE</label><select><option>Electricity</option><option>Internet</option><option>Other</option></select></div>':''}
+<button class="btn primary full" onclick="submitDemo('${type}')">Continue</button>`;
+}else if(type==='Add beneficiary'){
+fields=`
+<div class="field"><label>FULL NAME</label><input placeholder="Recipient name"></div>
+<div class="field"><label>BANK</label><input placeholder="Bank name"></div>
+<div class="field"><label>ACCOUNT NUMBER</label><input placeholder="Account number"></div>
+<button class="btn primary full" onclick="submitDemo('${type}')">Save preview</button>`;
+}else{
+fields=`<p class="muted">This ${type} feature is prepared for backend integration. It will become functional after secure services are connected.</p><button class="btn primary full section" onclick="closeModal()">Close</button>`;
+}
+document.getElementById('modalTitle').textContent=type;
+document.getElementById('modalContent').innerHTML=fields;
+document.getElementById('modal').classList.add('show');
+}
+
+function submitDemo(type){
+const amount=document.getElementById('actionAmount');
+if(amount&&(!amount.value||Number(amount.value)<=0)){
+notify('Enter a valid amount');
+return;
+}
+closeModal();
+notify(type+' preview completed. No money moved.');
+}
+
+function closeModal(){
+document.getElementById('modal').classList.remove('show');
+}
+
+function saveProfile(){
+const name=document.getElementById('fullName').value.trim();
+if(!name){notify('Enter your name');return}
+document.getElementById('welcome').textContent=name+' 👋';
+document.getElementById('profileName').textContent=name;
+notify('Profile preview updated');
+}
+
+function sendSupport(){
+const msg=document.getElementById('supportMessage').value.trim();
+if(!msg){notify('Enter a message');return}
+document.getElementById('supportMessage').value='';
+notify('Support message preview prepared');
+}
+
+function renderTransactions(filter='all'){
+const list=filter==='all'?records:records.filter(r=>r.type===filter);
+document.getElementById('transactions').innerHTML=list.map(r=>`
+<div class="row">
+<div class="rowleft">
+<div class="rowicon"><i class="fa-solid ${r.type==='credit'?'fa-arrow-down':'fa-arrow-up'}"></i></div>
+<div><strong>${r.name}</strong><small>${r.date}</small></div>
+</div>
+<strong class="${r.type==='credit'?'green':''}">${r.amount}</strong>
+</div>`).join('');
+document.getElementById('recent').innerHTML=records.slice(0,3).map(r=>`
+<div class="row">
+<div><strong>${r.name}</strong><small>${r.date}</small></div>
+<strong>${r.amount}</strong>
+</div>`).join('');
+}
+
+function filterActivity(type,button){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+button.classList.add('active');
+renderTransactions(type);
+}
+
+function renderPlans(){
+document.getElementById('plans').innerHTML=products.map(p=>`
+<div class="card">
+<i class="fa-solid ${p[1]} gold" style="font-size:25px"></i>
+<h3 style="margin:15px 0">${p[0]}</h3>
+<p class="muted small">Illustrative investment category.</p>
+<p class="gold small" style="margin:12px 0">${p[2]}</p>
+<button class="btn primary full" onclick="openAction('${p[0]}')">View details</button>
+</div>`).join('');
+}
+
+applyImages();
+renderTransactions();
+renderPlans();
+
+</script>
+</body>
+</html>

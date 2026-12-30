@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Growthmax | Admin Command Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080d18;
+    color: white;
+}
+
+.login {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    background: #111a2b;
+    padding: 35px;
+    border-radius: 15px;
+    border: 1px solid #27354d;
+}
+
+h1 {
+    color: #d5ae58;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: 1px solid #34435b;
+    background: #080d18;
+    color: white;
+    border-radius: 8px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.login-btn {
+    width: 100%;
+    margin-top: 20px;
+    background: #d5ae58;
+    color: #080d18;
+}
+
+#dashboard {
+    display: none;
+}
+
+header {
+    background: #111a2b;
+    padding: 20px;
+    border-bottom: 1px solid #27354d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h2 {
+    color: #d5ae58;
+}
+
+.logout {
+    background: #9c3030;
+    color: white;
+}
+
+.container {
+    padding: 25px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome p {
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #111a2b;
+    border: 1px solid #27354d;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.card p {
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    color: #d5ae58;
+    font-size: 25px;
+}
+
+.section {
+    background: #111a2b;
+    border: 1px solid #27354d;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+.section h3 {
+    color: #d5ae58;
+    margin-bottom: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #27354d;
+    font-size: 13px;
+}
+
+th {
+    color: #d5ae58;
+}
+
+td {
+    color: #cbd5e1;
+}
+
+.status {
+    color: #e9c46a;
+}
+
+.error {
+    color: #ff7777;
+    margin-top: 12px;
+}
+
+.success {
+    color: #62d99b;
+    margin-top: 12px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 15px;
+    }
+
+    header {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ADMIN LOGIN -->
+
+<div class="login" id="loginScreen">
+
+    <div class="login-box">
+
+        <h1>GROWTHMAX</h1>
+
+        <p>Super Administrator Command Center</p>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Administrator email"
+            autocomplete="username"
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Administrator password"
+            autocomplete="current-password"
+        >
+
+        <button class="login-btn" onclick="login()">
+            SECURE LOGIN
+        </button>
+
+        <p id="loginMessage"></p>
+
+    </div>
+
+</div>
+
+
+<!-- ADMIN DASHBOARD -->
+
+<div id="dashboard">
+
+<header>
+
+    <h2>GROWTHMAX ADMIN</h2>
+
+    <button class="logout" onclick="logout()">
+        Logout
+    </button>
+
+</header>
+
+
+<div class="container">
+
+    <div class="welcome">
+
+        <h2>Command Center</h2>
+
+        <p>
+            Welcome, Super Administrator.
+            Complete financial overview.
+        </p>
+
+        <p id="adminEmail"></p>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="card">
+            <p>Total Customers</p>
+            <h2 id="customers">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Wallets</p>
+            <h2 id="wallets">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Requests</p>
+            <h2 id="pending">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Transactions</p>
+            <h2 id="transactions">0</h2>
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER ACCOUNTS -->
+
+    <div class="section">
+
+        <h3>Customer Accounts</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Account Number</th>
+                    <th>Currency</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+
+            <tbody id="walletTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- MONEY REQUESTS -->
+
+    <div class="section">
+
+        <h3>Deposit & Withdrawal Requests</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="requestTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- INVESTMENTS -->
+
+    <div class="section">
+
+        <h3>Investment Requests</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="investmentTable"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- TRANSACTIONS -->
+
+    <div class="section">
+
+        <h3>Recent Transactions</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Direction</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionTable"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+// ======================================
+// SUPABASE CONNECTION
+// ======================================
+
+const SUPABASE_URL =
+"https://dtypiddilvaxicqwjibd.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_OByMLmVuiUGzpjsHHwhM2g_RuR5MP7k";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const ADMIN_EMAIL =
+"growthmaxplatforms@gmail.com";
+
+
+// ======================================
+// LOGIN
+// ======================================
+
+async function login() {
+
+    const email =
+        document.getElementById("email").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    const message =
+        document.getElementById("loginMessage");
+
+    message.textContent = "Verifying credentials...";
+
+    const { data, error } =
+        await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    await verifyAdmin();
+
+}
+
+
+// ======================================
+// ADMIN VERIFICATION
+// ======================================
+
+async function verifyAdmin() {
+
+    const { data: { user } } =
+        await db.auth.getUser();
+
+    if (!user ||
+        user.email.toLowerCase() !== ADMIN_EMAIL) {
+
+        await db.auth.signOut();
+
+        document.getElementById("loginMessage")
+            .textContent = "Unauthorized administrator.";
+
+        return;
+    }
+
+    const { data, error } =
+        await db.rpc("is_growthmax_admin");
+
+    if (error || data !== true) {
+
+        await db.auth.signOut();
+
+        document.getElementById("loginMessage")
+            .textContent = "Administrator permission denied.";
+
+        return;
+    }
+
+    document.getElementById("loginScreen").style.display =
+        "none";
+
+    document.getElementById("dashboard").style.display =
+        "block";
+
+    document.getElementById("adminEmail").textContent =
+        user.email;
+
+    await loadDashboard();
+
+}
+
+
+// ======================================
+// LOAD DASHBOARD
+// ======================================
+
+async function loadDashboard() {
+
+    const tables = [
+        "profiles",
+        "wallets",
+        "money_requests",
+        "transactions",
+        "investment_requests"
+    ];
+
+    const results = {};
+
+    for (const table of tables) {
+
+        const { data, error } = await db
+            .from(table)
+            .select("*");
+
+        if (error) {
+            console.error(table, error);
+            continue;
+        }
+
+        results[table] = data || [];
+
+    }
+
+    const profiles = results.profiles || [];
+    const wallets = results.wallets || [];
+    const requests = results.money_requests || [];
+    const transactions = results.transactions || [];
+    const investments = results.investment_requests || [];
+
+    document.getElementById("customers").textContent =
+        profiles.length;
+
+    document.getElementById("wallets").textContent =
+        wallets.length;
+
+    document.getElementById("pending").textContent =
+        requests.filter(r => r.status === "pending").length;
+
+    document.getElementById("transactions").textContent =
+        transactions.length;
+
+
+    // WALLET TABLE
+
+    document.getElementById("walletTable").innerHTML =
+        wallets.map(w => `
+            <tr>
+                <td>${escapeHTML(w.user_id)}</td>
+                <td>${escapeHTML(w.account_number)}</td>
+                <td>${escapeHTML(w.currency)}</td>
+                <td>${Number(w.available_balance).toLocaleString()}</td>
+            </tr>
+        `).join("");
+
+
+    // MONEY REQUEST TABLE
+
+    document.getElementById("requestTable").innerHTML =
+        requests.map(r => `
+            <tr>
+                <td>${escapeHTML(r.reference || r.id)}</td>
+                <td>${escapeHTML(r.user_id)}</td>
+                <td>${escapeHTML(r.request_type)}</td>
+                <td>${escapeHTML(r.currency)} ${Number(r.amount).toLocaleString()}</td>
+                <td class="status">${escapeHTML(r.status)}</td>
+            </tr>
+        `).join("");
+
+
+    // INVESTMENT TABLE
+
+    document.getElementById("investmentTable").innerHTML =
+        investments.map(i => `
+            <tr>
+                <td>${escapeHTML(i.id)}</td>
+                <td>${escapeHTML(i.user_id)}</td>
+                <td>${Number(i.amount).toLocaleString()}</td>
+                <td class="status">${escapeHTML(i.status)}</td>
+            </tr>
+        `).join("");
+
+
+    // TRANSACTION TABLE
+
+    document.getElementById("transactionTable").innerHTML =
+        transactions.map(t => `
+            <tr>
+                <td>${escapeHTML(t.reference || t.id)}</td>
+                <td>${escapeHTML(t.user_id)}</td>
+                <td>${escapeHTML(t.transaction_type)}</td>
+                <td>${escapeHTML(t.direction)}</td>
+                <td>${escapeHTML(t.currency)} ${Number(t.amount).toLocaleString()}</td>
+                <td class="status">${escapeHTML(t.status)}</td>
+            </tr>
+        `).join("");
+
+}
+
+
+// ======================================
+// HTML OUTPUT PROTECTION
+// ======================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]
+    );
+
+}
+
+
+// ======================================
+// LOGOUT
+// ======================================
+
+async function logout() {
+
+    await db.auth.signOut();
+
+    location.reload();
+
+}
+
+
+// ======================================
+// RESTORE AUTHENTICATED SESSION
+// ======================================
+
+async function checkSession() {
+
+    const { data: { session } } =
+        await db.auth.getSession();
+
+    if (session) {
+        await verifyAdmin();
+    }
+
+}
+
+checkSession();
+
+</script>
+
+</body>
+</html>

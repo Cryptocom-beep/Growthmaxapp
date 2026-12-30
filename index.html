@@ -851,6 +851,12 @@ await db.auth.signOut();
 currentUser=null;
 wallet=null;
 wallets=[];
+profile=null;
+transactions=[];
+beneficiaries=[];
+investmentRows=[];
+exchangeRates=[];
+conversionHistory=[];
 document.getElementById('app').classList.add('hidden');
 document.getElementById('authScreen').classList.remove('hidden');
 setAuthMode('signin');
@@ -883,11 +889,16 @@ notify('Could not load account data: '+e.message);
 
 async function loadAll(){
 
+if(!currentUser?.id){
+throw new Error('No authenticated user was found.');
+}
+
 const uid=currentUser.id;
 
 const [p,w,t,b,i,n,r,c]=await Promise.all([
 
-db.from('profiles').select('*').eq('id',uid).maybeSingle(),
+/* FIX: profiles uses user_id, not id. */
+db.from('profiles').select('*').eq('user_id',uid).maybeSingle(),
 
 db.from('wallets').select('*').eq('user_id',uid).order('currency'),
 
@@ -909,8 +920,9 @@ for(const result of [p,w,t,b,i,n,r,c]){
 if(result.error)throw result.error;
 }
 
+/* FIX: fallback profile now uses user_id. */
 profile=p.data||{
-id:uid,
+user_id:uid,
 full_name:currentUser.user_metadata?.full_name||'Customer',
 email:currentUser.email
 };
@@ -985,7 +997,6 @@ const invested=investmentRows.reduce((sum,x)=>sum+Number(x.principal_amount||0),
 
 animateBalance('balance',balance,wallet.currency||'USD');
 animateBalance('walletBalance',balance,wallet.currency||'USD');
-animateBalance('walletPageBalance',balance,wallet.currency||'USD');
 
 document.getElementById('investedAmount').textContent=money(invested);
 document.getElementById('portfolioValue').textContent=money(invested);
@@ -1540,6 +1551,7 @@ await loadAll();
 notify('Beneficiary deleted');
 }
 
+/* FIX: Profile saving now uses user_id, not id. */
 async function saveProfile(){
 
 const full_name=document.getElementById('fullName').value.trim();
@@ -1549,19 +1561,47 @@ notify('Enter your name');
 return;
 }
 
-const {error}=await db.from('profiles').upsert({
-id:currentUser.id,
+const profileData={
+user_id:currentUser.id,
 full_name,
 email:currentUser.email,
 updated_at:new Date().toISOString()
-});
+};
 
-if(error){
-notify(error.message);
+const {data:existingProfile,error:lookupError}=await db
+.from('profiles')
+.select('user_id')
+.eq('user_id',currentUser.id)
+.maybeSingle();
+
+if(lookupError){
+notify(lookupError.message);
 return;
 }
 
-profile={...profile,full_name};
+let saveResult;
+
+if(existingProfile){
+saveResult=await db
+.from('profiles')
+.update({
+full_name,
+email:currentUser.email,
+updated_at:profileData.updated_at
+})
+.eq('user_id',currentUser.id);
+}else{
+saveResult=await db
+.from('profiles')
+.insert(profileData);
+}
+
+if(saveResult.error){
+notify(saveResult.error.message);
+return;
+}
+
+profile={...profile,...profileData};
 renderAll();
 notify('Profile saved');
 }

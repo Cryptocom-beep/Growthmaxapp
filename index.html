@@ -64,7 +64,16 @@ color:var(--gold);font-size:25px;font-weight:800
 
 .iconbtn{
 border:0;background:var(--card2);color:white;
-padding:13px;border-radius:14px;font-size:18px
+padding:13px;border-radius:14px;font-size:18px;
+position:relative
+}
+
+.notification-dot{
+position:absolute;
+width:8px;height:8px;
+background:var(--red);
+border-radius:50%;
+top:7px;right:7px
 }
 
 .page{display:none;padding:24px 20px}
@@ -135,8 +144,16 @@ animation:balancePulse 3s ease-in-out infinite
 display:block;
 font-size:34px;
 font-weight:800;
-margin:15px 0;
+margin:15px 0 8px;
 letter-spacing:-1.5px;
+position:relative;
+z-index:1
+}
+
+.balance-note{
+font-size:10px;
+color:var(--gold);
+margin-bottom:12px;
 position:relative;
 z-index:1
 }
@@ -290,7 +307,7 @@ background:#101321f5;
 border-top:1px solid #ffffff15;
 display:flex;
 justify-content:space-around;
-padding:13px 3px 17px;
+padding:13px 3px calc(17px + env(safe-area-inset-bottom));
 z-index:20;
 max-width:1100px;
 margin:auto;
@@ -401,11 +418,30 @@ color:var(--muted);
 line-height:1.8
 }
 
-.loading-box i{
-color:var(--gold);
-font-size:23px;
-margin-bottom:12px
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin-top:15px
 }
+
+.menu-item{
+background:var(--card);
+border:1px solid #ffffff08;
+color:white;
+padding:17px;
+border-radius:15px;
+display:flex;
+align-items:center;
+gap:12px;
+text-align:left;
+font-weight:700;
+font-size:11px
+}
+
+.menu-item i{color:var(--gold);font-size:18px;width:22px}
+
+.product-button{margin-top:10px}
 
 @media(min-width:750px){
 .page{padding:35px}
@@ -464,7 +500,8 @@ scroll-behavior:auto!important
 <button class="btn primary full" id="authSubmit" type="submit">Sign in</button>
 </form>
 
-<button class="btn outline full section" id="authToggle">Create an account</button>
+<button class="btn outline full section" id="forgotPasswordButton" type="button">Forgot password?</button>
+<button class="btn outline full section" id="authToggle" type="button">Create an account</button>
 
 <p class="disclaimer">Use a unique password. Email confirmation may be required depending on your Supabase Auth settings.</p>
 </div>
@@ -477,7 +514,16 @@ scroll-behavior:auto!important
 <div class="logo" id="logo">G</div>
 <div><h2>GROWTHMAX</h2><small>BANKING & INVESTMENT</small></div>
 </div>
-<button class="iconbtn" onclick="navigate('profile')"><i class="fa-solid fa-user"></i></button>
+
+<div style="display:flex;gap:9px">
+<button class="iconbtn" type="button" onclick="navigate('notifications')" aria-label="Notifications">
+<i class="fa-regular fa-bell"></i>
+<span id="notificationDot" class="notification-dot hidden"></span>
+</button>
+<button class="iconbtn" type="button" onclick="navigate('profile')" aria-label="Profile">
+<i class="fa-solid fa-user"></i>
+</button>
+</div>
 </header>
 
 <section class="page active" id="home">
@@ -494,10 +540,13 @@ scroll-behavior:auto!important
 
 <div class="balance-meta">
 <span class="muted">Total available balance (USD equivalent)</span>
-<button class="iconbtn" onclick="toggleBalance()"><i class="fa-regular fa-eye" id="eye"></i></button>
+<button class="iconbtn" type="button" onclick="toggleBalance()" aria-label="Toggle balance visibility">
+<i class="fa-regular fa-eye" id="eye"></i>
+</button>
 </div>
 
 <strong id="balance">$0.00</strong>
+<p id="usdTotalNote" class="balance-note hidden"></p>
 
 <div class="balance-meta">
 <div>
@@ -517,14 +566,14 @@ scroll-behavior:auto!important
 <div class="heading"><h2>Quick actions</h2></div>
 
 <div class="actions">
-<button class="action" onclick="openAction('deposit')"><i class="fa-solid fa-plus"></i>Deposit request</button>
-<button class="action" onclick="openAction('withdrawal')"><i class="fa-solid fa-arrow-up"></i>Withdraw request</button>
-<button class="action" onclick="openAction('transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer request</button>
-<button class="action" onclick="openAction('bill')"><i class="fa-solid fa-file-invoice"></i>Bill request</button>
-<button class="action" onclick="navigate('convert')"><i class="fa-solid fa-right-left"></i>Convert currency</button>
-<button class="action" onclick="navigate('cards')"><i class="fa-solid fa-credit-card"></i>Cards</button>
-<button class="action" onclick="navigate('investments')"><i class="fa-solid fa-chart-line"></i>Invest</button>
-<button class="action" onclick="navigate('beneficiaries')"><i class="fa-solid fa-users"></i>Beneficiaries</button>
+<button class="action" type="button" onclick="openAction('deposit')"><i class="fa-solid fa-plus"></i>Deposit request</button>
+<button class="action" type="button" onclick="openAction('withdrawal')"><i class="fa-solid fa-arrow-up"></i>Withdraw request</button>
+<button class="action" type="button" onclick="openAction('transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer request</button>
+<button class="action" type="button" onclick="openAction('bill')"><i class="fa-solid fa-file-invoice"></i>Bill request</button>
+<button class="action" type="button" onclick="navigate('convert')"><i class="fa-solid fa-right-left"></i>Convert currency</button>
+<button class="action" type="button" onclick="navigate('cards')"><i class="fa-solid fa-credit-card"></i>Cards</button>
+<button class="action" type="button" onclick="navigate('investments')"><i class="fa-solid fa-chart-line"></i>Invest</button>
+<button class="action" type="button" onclick="navigate('beneficiaries')"><i class="fa-solid fa-users"></i>Beneficiaries</button>
 </div>
 </div>
 
@@ -550,13 +599,13 @@ scroll-behavior:auto!important
 <div class="section">
 <div class="heading">
 <h2>Portfolio</h2>
-<button class="btn secondary" onclick="navigate('investments')">Explore</button>
+<button class="btn secondary" type="button" onclick="navigate('investments')">Explore</button>
 </div>
 
 <div class="card">
 <p class="muted small">Recorded investment amount</p>
 <h1 class="green" id="portfolioValue" style="margin:12px 0">$0.00</h1>
-<p class="small muted">No projected or guaranteed returns are displayed.</p>
+<p class="small muted">Investment totals are separated by currency. No projected or guaranteed returns are displayed.</p>
 </div>
 </div>
 </div>
@@ -565,13 +614,13 @@ scroll-behavior:auto!important
 <div class="banner section" id="homeBanner">
 <p class="gold small">GROW WITH PURPOSE</p>
 <h2>Make room for your next financial goal.</h2>
-<button class="btn primary" onclick="navigate('investments')">Explore investments →</button>
+<button class="btn primary" type="button" onclick="navigate('investments')">Explore investments →</button>
 </div>
 
 <div class="section">
 <div class="heading">
 <h2>Recent activity</h2>
-<button class="btn secondary" onclick="navigate('activity')">See all</button>
+<button class="btn secondary" type="button" onclick="navigate('activity')">See all</button>
 </div>
 <div id="recent"></div>
 </div>
@@ -584,8 +633,8 @@ scroll-behavior:auto!important
 <p class="muted small">Your recorded investment requests and holdings.</p>
 
 <div class="card section">
-<p class="muted">Recorded invested amount</p>
-<h1 class="green" id="investmentTotal">$0.00</h1>
+<p class="muted">Recorded invested amount by currency</p>
+<div id="investmentTotal" style="margin-top:12px"></div>
 </div>
 
 <div class="section" id="plans"></div>
@@ -596,7 +645,7 @@ scroll-behavior:auto!important
 <p class="muted small">Your balances across supported currencies.</p>
 
 <div class="section">
-<button class="btn primary full" onclick="navigate('convert')">
+<button class="btn primary full" type="button" onclick="navigate('convert')">
 <i class="fa-solid fa-right-left"></i> Convert currencies
 </button>
 </div>
@@ -609,10 +658,10 @@ scroll-behavior:auto!important
 </div>
 
 <div class="actions section">
-<button class="action" onclick="openAction('deposit')"><i class="fa-solid fa-plus"></i>Deposit request</button>
-<button class="action" onclick="openAction('withdrawal')"><i class="fa-solid fa-arrow-up"></i>Withdraw request</button>
-<button class="action" onclick="openAction('transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer request</button>
-<button class="action" onclick="navigate('activity')"><i class="fa-solid fa-clock"></i>History</button>
+<button class="action" type="button" onclick="openAction('deposit')"><i class="fa-solid fa-plus"></i>Deposit request</button>
+<button class="action" type="button" onclick="openAction('withdrawal')"><i class="fa-solid fa-arrow-up"></i>Withdraw request</button>
+<button class="action" type="button" onclick="openAction('transfer')"><i class="fa-solid fa-paper-plane"></i>Transfer request</button>
+<button class="action" type="button" onclick="navigate('activity')"><i class="fa-solid fa-clock"></i>History</button>
 </div>
 
 <div class="row">
@@ -654,7 +703,7 @@ Select your wallets to view the available exchange rate.
 <p class="muted small" id="conversionCurrency">Destination currency</p>
 </div>
 
-<button class="btn primary full section" id="convertButton" onclick="submitConversion()">
+<button class="btn primary full section" id="convertButton" type="button" onclick="submitConversion()">
 Convert currency
 </button>
 
@@ -682,9 +731,9 @@ Convert currency
 <p class="muted small">Only posted ledger entries appear here.</p>
 
 <div class="tabs">
-<button class="tab active" onclick="filterActivity('all',this)">All</button>
-<button class="tab" onclick="filterActivity('credit',this)">Credits</button>
-<button class="tab" onclick="filterActivity('debit',this)">Debits</button>
+<button class="tab active" type="button" onclick="filterActivity('all',this)">All</button>
+<button class="tab" type="button" onclick="filterActivity('credit',this)">Credits</button>
+<button class="tab" type="button" onclick="filterActivity('debit',this)">Debits</button>
 </div>
 
 <div id="transactions"></div>
@@ -709,12 +758,22 @@ Convert currency
 <input id="fullName" placeholder="Your full name">
 </div>
 
-<button class="btn primary full" onclick="saveProfile()">Save profile</button>
+<button class="btn primary full" type="button" onclick="saveProfile()">Save profile</button>
 
 <div class="section">
-<button class="btn secondary full" onclick="navigate('security')">Security settings</button>
-<button class="btn secondary full" style="margin-top:10px" onclick="navigate('support')">Customer support</button>
-<button class="btn secondary full" style="margin-top:10px" onclick="signOut()">Sign out</button>
+<h2>Account menu</h2>
+<div class="menu-grid">
+<button class="menu-item" onclick="navigate('notifications')"><i class="fa-regular fa-bell"></i>Notifications</button>
+<button class="menu-item" onclick="navigate('statements')"><i class="fa-solid fa-file-lines"></i>Statements</button>
+<button class="menu-item" onclick="navigate('giftcards')"><i class="fa-solid fa-gift"></i>Gift cards</button>
+<button class="menu-item" onclick="navigate('settings')"><i class="fa-solid fa-gear"></i>Settings</button>
+<button class="menu-item" onclick="navigate('security')"><i class="fa-solid fa-shield-halved"></i>Security</button>
+<button class="menu-item" onclick="navigate('support')"><i class="fa-solid fa-headset"></i>Support</button>
+</div>
+</div>
+
+<div class="section">
+<button class="btn secondary full" type="button" onclick="signOut()">Sign out</button>
 </div>
 </section>
 
@@ -722,7 +781,7 @@ Convert currency
 <h1>Security Centre</h1>
 <div class="row">
 <span>Password management</span>
-<button class="btn secondary" onclick="resetPassword()">Reset password</button>
+<button class="btn secondary" type="button" onclick="resetPassword()">Reset password</button>
 </div>
 <div class="row">
 <span>Current session</span>
@@ -740,14 +799,14 @@ Convert currency
 <section class="page" id="beneficiaries">
 <h1>Beneficiaries</h1>
 <p class="muted small">Your saved recipients.</p>
-<button class="btn primary full section" onclick="openAction('beneficiary')">Add beneficiary +</button>
+<button class="btn primary full section" type="button" onclick="openAction('beneficiary')">Add beneficiary +</button>
 <div id="beneficiaryList"></div>
 </section>
 
 <section class="page" id="statements">
 <h1>Statements</h1>
 <p class="muted small">Download a CSV of your posted transactions.</p>
-<button class="btn primary section full" onclick="downloadStatement()">Download transaction statement</button>
+<button class="btn primary section full" type="button" onclick="downloadStatement()">Download transaction statement</button>
 </section>
 
 <section class="page" id="support">
@@ -756,21 +815,23 @@ Convert currency
 <label>YOUR MESSAGE</label>
 <textarea id="supportMessage" placeholder="How can we help?"></textarea>
 </div>
-<button class="btn primary full" onclick="sendSupport()">Send message</button>
+<button class="btn primary full" type="button" onclick="sendSupport()">Send message</button>
 <div id="supportHistory" class="section"></div>
 </section>
 
 <section class="page" id="settings">
 <h1>Settings</h1>
 <div class="row"><span>Language</span><b>English</b></div>
+<div class="row"><span>Balance visibility</span><button class="btn secondary" onclick="toggleBalance()">Toggle</button></div>
+<div class="row"><span>Security</span><button class="btn secondary" onclick="navigate('security')">Open</button></div>
 </section>
 
 <nav class="bottom">
-<button class="nav active" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button>
-<button class="nav" onclick="navigate('investments')"><i class="fa-solid fa-chart-line"></i>Invest</button>
-<button class="nav" onclick="navigate('wallet')"><i class="fa-solid fa-wallet"></i>Wallet</button>
-<button class="nav" onclick="navigate('activity')"><i class="fa-solid fa-clock-rotate-left"></i>Activity</button>
-<button class="nav" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button>
+<button class="nav active" type="button" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button>
+<button class="nav" type="button" data-nav="investments" onclick="navigate('investments')"><i class="fa-solid fa-chart-line"></i>Invest</button>
+<button class="nav" type="button" data-nav="wallet" onclick="navigate('wallet')"><i class="fa-solid fa-wallet"></i>Wallet</button>
+<button class="nav" type="button" data-nav="activity" onclick="navigate('activity')"><i class="fa-solid fa-clock-rotate-left"></i>Activity</button>
+<button class="nav" type="button" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button>
 </nav>
 </div>
 
@@ -778,7 +839,7 @@ Convert currency
 <div class="modalbox">
 <div class="modalhead">
 <h2 id="modalTitle">Action</h2>
-<button class="close" onclick="closeModal()">×</button>
+<button class="close" type="button" onclick="closeModal()">×</button>
 </div>
 <div id="modalContent"></div>
 </div>
@@ -787,10 +848,6 @@ Convert currency
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================================================
-   GROWTHMAX CONFIGURATION
-========================================================= */
-
 const SUPABASE_URL='https://dtypiddilvaxicqwjibd.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_OByMLmVuiUGzpjsHHwhM2g_RuR5MP7k';
 const GROWTHMAX_URL='https://cryptocom-beep.github.io/Growthmaxapp/';
@@ -808,9 +865,7 @@ detectSessionInUrl:true,
 flowType:'pkce'
 },
 global:{
-headers:{
-'x-application-name':'Growthmax'
-}
+headers:{'x-application-name':'Growthmax'}
 }
 }
 );
@@ -822,42 +877,34 @@ let wallets=[];
 let transactions=[];
 let beneficiaries=[];
 let investmentRows=[];
+let investmentProducts=[];
 let exchangeRates=[];
 let conversionHistory=[];
 let notificationRows=[];
+let supportTickets=[];
+
 let investmentLoadError=null;
 let walletLoadError=null;
+let accountLoadError=null;
 
 let authMode='signin';
 let balanceVisible=true;
 let currentFilter='all';
 let loadingAccount=false;
-let lastLoadedUserId=null;
-
-/* =========================================================
-   HELPERS
-========================================================= */
+let currentInvestmentPlan='';
 
 function formatMoney(amount,currency='USD'){
-
 try{
-
 return new Intl.NumberFormat('en-US',{
 style:'currency',
 currency:currency,
 minimumFractionDigits:2,
 maximumFractionDigits:2
 }).format(Number(amount||0));
-
 }catch(e){
-
 return Number(amount||0).toFixed(2)+' '+currency;
-
 }
-
 }
-
-const money=(n)=>formatMoney(n,wallet?.currency||'USD');
 
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
@@ -867,178 +914,131 @@ const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({
 "'":'&#39;'
 }[c]));
 
+function displayMoney(amount,currency='USD'){
+return balanceVisible?formatMoney(amount,currency):'••••••••';
+}
+
+function isValidTwoDecimalAmount(amount){
+if(!Number.isFinite(amount)||amount<=0)return false;
+const cents=Math.round(amount*100);
+return Math.abs(cents-amount*100)<1e-6;
+}
+
 function notify(message){
-
 const t=document.getElementById('toast');
-
 t.textContent=message;
 t.style.display='block';
-
 clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>{t.style.display='none';},4000);
+}
 
-window.toastTimer=setTimeout(()=>{
-t.style.display='none';
-},4000);
+function readableError(error){
+if(!error)return 'Unknown error';
+const code=error.code?` [${error.code}]`:'';
+return(error.message||String(error))+code;
+}
 
+async function optionalQuery(query,label){
+try{
+const{data,error}=await query;
+if(error){
+console.warn('Growthmax optional query failed: '+label,error);
+return{data:[],error};
+}
+return{data:data||[],error:null};
+}catch(error){
+console.warn('Growthmax optional query exception: '+label,error);
+return{data:[],error};
+}
 }
 
 function showLoading(message='Loading your Growthmax account...'){
-
 document.getElementById('walletList').innerHTML=`
 <div class="loading-box">
 <i class="fa-solid fa-spinner fa-spin"></i>
 <br>${esc(message)}
-</div>
-`;
-
+</div>`;
 }
 
-function readableError(error){
-
-if(!error)return 'Unknown error';
-
-const code=error.code?` [${error.code}]`:'';
-
-return (error.message||String(error))+code;
-
-}
-
-async function optionalQuery(query,label){
-
-try{
-
-const {data,error}=await query;
-
-if(error){
-
-console.warn('Growthmax optional query failed: '+label,error);
-
-return{data:[],error};
-
-}
-
-return{data:data||[],error:null};
-
-}catch(error){
-
-console.warn('Growthmax optional query exception: '+label,error);
-
-return{data:[],error};
-
-}
-
-}
-
-/* =========================================================
-   AUTHENTICATION
-========================================================= */
+/* AUTHENTICATION */
 
 function setAuthMode(mode){
-
 authMode=mode;
-
 const signup=mode==='signup';
-
-document.getElementById('authTitle').textContent=
-signup?'Create your account':'Welcome back';
-
+document.getElementById('authTitle').textContent=signup?'Create your account':'Welcome back';
 document.getElementById('nameField').classList.toggle('hidden',!signup);
-
-document.getElementById('authSubmit').textContent=
-signup?'Create account':'Sign in';
-
-document.getElementById('authToggle').textContent=
-signup?'I already have an account':'Create an account';
-
+document.getElementById('authSubmit').textContent=signup?'Create account':'Sign in';
+document.getElementById('authToggle').textContent=signup?'I already have an account':'Create an account';
+document.getElementById('forgotPasswordButton').classList.toggle('hidden',signup);
+document.getElementById('authPassword').autocomplete=signup?'new-password':'current-password';
 }
 
 document.getElementById('authToggle').onclick=()=>{
 setAuthMode(authMode==='signin'?'signup':'signin');
 };
 
-document.getElementById('authForm').addEventListener('submit',async e=>{
+document.getElementById('forgotPasswordButton').onclick=async()=>{
+const email=document.getElementById('authEmail').value.trim();
+if(!email)return notify('Enter your email address first.');
 
+const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:GROWTHMAX_URL});
+notify(error?readableError(error):'Password reset email sent. Check your inbox.');
+};
+
+document.getElementById('authForm').addEventListener('submit',async e=>{
 e.preventDefault();
 
 const email=document.getElementById('authEmail').value.trim();
 const password=document.getElementById('authPassword').value;
 const name=document.getElementById('authName').value.trim();
-
 const btn=document.getElementById('authSubmit');
 
 btn.disabled=true;
 
 try{
-
 let result;
 
 if(authMode==='signup'){
-
 if(!name)throw new Error('Enter your full name.');
 
 result=await db.auth.signUp({
-
 email,
 password,
-
 options:{
 data:{full_name:name},
 emailRedirectTo:GROWTHMAX_URL
 }
-
 });
-
 }else{
-
-result=await db.auth.signInWithPassword({
-email,
-password
-});
-
+result=await db.auth.signInWithPassword({email,password});
 }
 
 if(result.error)throw result.error;
 
 if(authMode==='signup'&&!result.data.session){
-
 notify('Account created. Check your email to confirm, then sign in.');
-
 setAuthMode('signin');
-
 }else if(result.data.user){
-
 currentUser=result.data.user;
-
 await showApp();
-
 }
-
 }catch(err){
-
 console.error('Growthmax authentication error:',err);
-
 notify(readableError(err));
-
 }finally{
-
 btn.disabled=false;
-
 }
-
 });
 
 async function signOut(){
-
-try{
-
-await db.auth.signOut();
-
-}catch(error){
-
-console.error(error);
-
+try{await db.auth.signOut();}catch(error){console.error(error);}
+clearAccountData();
+document.getElementById('app').classList.add('hidden');
+document.getElementById('authScreen').classList.remove('hidden');
+setAuthMode('signin');
 }
 
+function clearAccountData(){
 currentUser=null;
 wallet=null;
 wallets=[];
@@ -1046,341 +1046,184 @@ profile=null;
 transactions=[];
 beneficiaries=[];
 investmentRows=[];
+investmentProducts=[];
 exchangeRates=[];
 conversionHistory=[];
 notificationRows=[];
+supportTickets=[];
 investmentLoadError=null;
 walletLoadError=null;
-lastLoadedUserId=null;
-
-document.getElementById('app').classList.add('hidden');
-document.getElementById('authScreen').classList.remove('hidden');
-
-setAuthMode('signin');
-
+accountLoadError=null;
 }
 
 async function getAuthenticatedUser(){
-
-let {data,error}=await db.auth.getSession();
-
+let{data,error}=await db.auth.getSession();
 if(error)throw error;
 
 let session=data?.session;
-
-if(!session){
-
-throw new Error('Your session has expired. Please sign in again.');
-
-}
-
-/*
-Ask Supabase to validate the current user.
-This helps avoid making account queries with a stale session.
-*/
+if(!session)throw new Error('Your session has expired. Please sign in again.');
 
 const userResult=await db.auth.getUser();
 
 if(userResult.error){
-
-console.warn('Session user validation failed. Attempting refresh.',userResult.error);
-
 const refreshed=await db.auth.refreshSession();
-
 if(refreshed.error||!refreshed.data?.session){
-
 throw new Error('Your login session could not be refreshed. Please sign in again.');
-
 }
-
 session=refreshed.data.session;
-
 }else{
-
 session=userResult.data.session||session;
-
 }
 
-if(!session?.user?.id){
-
-throw new Error('Supabase did not return an authenticated user.');
-
-}
-
+if(!session?.user?.id)throw new Error('Supabase did not return an authenticated user.');
 return session.user;
-
 }
 
 async function boot(){
-
 try{
-
 const user=await getAuthenticatedUser();
-
 currentUser=user;
-
 await showApp();
-
 }catch(error){
-
 console.warn('Growthmax startup:',error);
-
 document.getElementById('authScreen').classList.remove('hidden');
 document.getElementById('app').classList.add('hidden');
-
-if(error.message!=='Your session has expired. Please sign in again.'){
-
-notify('Please sign in to access Growthmax.');
-
 }
-
-}
-
 }
 
 async function showApp(){
-
 document.getElementById('authScreen').classList.add('hidden');
 document.getElementById('app').classList.remove('hidden');
-
 showLoading();
 
 try{
-
 await loadAll();
-
 }catch(error){
-
 console.error('Growthmax account loading error:',error);
-
-notify('Account loading failed: '+readableError(error));
-
+accountLoadError=readableError(error);
+showAccountError(accountLoadError);
+notify('Account loading failed.');
+}
 }
 
+function showAccountError(message){
+document.getElementById('walletList').innerHTML=`
+<div class="card">
+<i class="fa-solid fa-triangle-exclamation red" style="font-size:25px"></i>
+<h2 style="margin-top:15px">Account loading problem</h2>
+<p class="muted small" style="margin-top:10px;line-height:1.8">${esc(message)}</p>
+<button class="btn primary full section" onclick="refreshAccount()">Retry loading account</button>
+</div>`;
+document.getElementById('transactions').innerHTML='<div class="empty">Account data could not be loaded.</div>';
 }
 
-/* =========================================================
-   ACCOUNT DATA LOADING
-========================================================= */
+/* ACCOUNT DATA */
 
 async function loadAll(){
-
-if(loadingAccount){
-
-console.warn('Account loading already in progress.');
-
-return;
-
-}
-
+if(loadingAccount)return;
 loadingAccount=true;
-
 showLoading('Connecting securely to your account...');
 
 try{
-
-/*
-Always obtain the current authenticated user from Supabase.
-Do not rely only on a previously cached JavaScript variable.
-*/
-
 const authenticatedUser=await getAuthenticatedUser();
-
 currentUser=authenticatedUser;
-
 const uid=authenticatedUser.id;
 
-console.log('Growthmax authenticated user:',uid);
-
-/*
-Explicitly select the wallet columns used by this application.
-This avoids unnecessary column dependencies from SELECT *.
-*/
-
-const [p,w,t]=await Promise.all([
-
-db.from('profiles')
-.select('*')
-.eq('user_id',uid)
-.maybeSingle(),
+const[p,w,t]=await Promise.all([
+db.from('profiles').select('*').eq('user_id',uid).maybeSingle(),
 
 db.from('wallets')
-.select('id,user_id,currency,available_balance')
+.select('id,user_id,account_number,currency,available_balance')
 .eq('user_id',uid)
 .order('currency',{ascending:true}),
 
 db.from('transactions')
 .select('*')
 .eq('user_id',uid)
+.eq('status','posted')
 .order('created_at',{ascending:false})
 .limit(100)
-
 ]);
 
-/*
-Keep the actual database error visible.
-Do not silently replace failed wallet queries with zero balances.
-*/
-
-if(p.error){
-
-throw new Error('Profile loading failed: '+readableError(p.error));
-
-}
-
+if(p.error)throw new Error('Profile loading failed: '+readableError(p.error));
 if(w.error){
-
 walletLoadError=w.error;
-
-console.error('Wallet query failed:',{
-message:w.error.message,
-code:w.error.code,
-details:w.error.details,
-hint:w.error.hint,
-userId:uid
-});
-
-throw new Error(
-'Wallet loading failed: '+readableError(w.error)
-);
-
+throw new Error('Wallet loading failed: '+readableError(w.error));
 }
+if(t.error)throw new Error('Transaction loading failed: '+readableError(t.error));
 
-if(t.error){
+const[b,invReq,invProd,n,r,c,s]=await Promise.all([
+optionalQuery(db.from('beneficiaries').select('*').eq('user_id',uid).order('created_at',{ascending:false}),'beneficiaries'),
 
-throw new Error('Transaction loading failed: '+readableError(t.error));
+optionalQuery(db.from('investment_requests').select('*').eq('user_id',uid).order('created_at',{ascending:false}),'investment_requests'),
 
-}
+optionalQuery(db.from('investment_products').select('*').order('created_at',{ascending:false}),'investment_products'),
 
-/*
-Optional sections should not prevent the core dashboard from loading.
-*/
+optionalQuery(db.from('notifications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(50),'notifications'),
 
-const [b,i,n,r,c]=await Promise.all([
+optionalQuery(db.from('exchange_rates').select('*').eq('active',true),'exchange_rates'),
 
-optionalQuery(
-db.from('beneficiaries')
-.select('*')
-.eq('user_id',uid)
-.order('created_at',{ascending:false}),
-'beneficiaries'
-),
+optionalQuery(db.from('currency_conversions').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30),'currency_conversions'),
 
-optionalQuery(
-db.from('investments')
-.select('*')
-.eq('user_id',uid)
-.order('created_at',{ascending:false}),
-'investments'
-),
-
-optionalQuery(
-db.from('notifications')
-.select('*')
-.eq('user_id',uid)
-.order('created_at',{ascending:false})
-.limit(50),
-'notifications'
-),
-
-optionalQuery(
-db.from('exchange_rates')
-.select('*')
-.eq('active',true),
-'exchange_rates'
-),
-
-optionalQuery(
-db.from('currency_conversions')
-.select('*')
-.eq('user_id',uid)
-.order('created_at',{ascending:false})
-.limit(30),
-'currency_conversions'
-)
-
+optionalQuery(db.from('support_tickets').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30),'support_tickets')
 ]);
 
 profile=p.data||{
-
 user_id:uid,
 full_name:authenticatedUser.user_metadata?.full_name||'Customer',
 email:authenticatedUser.email
-
 };
 
 wallets=(w.data||[]).map(item=>({
-
 ...item,
 available_balance:Number(item.available_balance||0)
-
 }));
 
-/*
-USD is the preferred primary wallet.
-If USD does not exist, use the first available wallet.
-*/
-
-wallet=
-wallets.find(x=>x.currency==='USD')||
-wallets[0]||
-null;
+wallet=wallets.find(x=>x.currency==='USD')||wallets[0]||null;
 
 transactions=t.data||[];
 beneficiaries=b.data||[];
-investmentRows=i.data||[];
+investmentRows=invReq.data||[];
+investmentProducts=invProd.data||[];
 notificationRows=n.data||[];
 exchangeRates=r.data||[];
 conversionHistory=c.data||[];
+supportTickets=s.data||[];
 
-investmentLoadError=i.error?
-'Investment records are currently unavailable.':
-null;
-
+investmentLoadError=invReq.error?'Investment records are currently unavailable.':null;
 walletLoadError=null;
-
-lastLoadedUserId=uid;
+accountLoadError=null;
 
 renderAll();
 
-}catch(error){
-
-console.error('Growthmax loadAll error:',error);
-
-throw error;
-
 }finally{
-
 loadingAccount=false;
-
+}
 }
 
+async function refreshAccount(){
+if(loadingAccount)return;
+
+try{
+await loadAll();
+notify('Account information refreshed.');
+}catch(error){
+notify('Refresh failed: '+readableError(error));
+}
 }
 
-/* =========================================================
-   BALANCE CALCULATIONS
-========================================================= */
-
-/*
-The dashboard displays a USD total only when the necessary
-active exchange rates exist.
-
-It never assumes that GBP, EUR, NGN or other balances equal USD.
-*/
+/* BALANCE CALCULATIONS */
 
 function getTotalUsdEquivalent(){
-
 let total=0;
+const missing=[];
 
 for(const item of wallets){
-
 const amount=Number(item.available_balance||0);
 
 if(item.currency==='USD'){
-
 total+=amount;
 continue;
-
 }
 
 const rate=exchangeRates.find(r=>
@@ -1389,83 +1232,93 @@ r.target_currency==='USD'
 );
 
 if(rate){
-
 total+=amount*Number(rate.rate);
-
+}else if(amount>0){
+missing.push(item.currency);
+}
 }
 
-}
-
-return total;
-
+return{total,missing};
 }
 
 function getPrimaryBalance(){
-
 return Number(wallet?.available_balance||0);
-
 }
 
-/* =========================================================
-   BALANCE ANIMATION
-========================================================= */
+function getInvestmentTotals(){
+const totals={};
+
+/*
+Only approved or active investments count as invested.
+Pending requests are not holdings.
+*/
+const approvedStatuses=['approved','active'];
+
+investmentRows.forEach(item=>{
+const status=String(item.status||'').toLowerCase();
+
+if(!approvedStatuses.includes(status))return;
+
+const currency=String(item.currency||wallet?.currency||'USD').toUpperCase();
+const amount=Number(item.amount??item.principal_amount??0);
+
+if(!Number.isFinite(amount)||amount<=0)return;
+
+totals[currency]=(totals[currency]||0)+amount;
+});
+
+return totals;
+}
+
+function formatCurrencyTotals(totals){
+const entries=Object.entries(totals);
+
+if(!entries.length)return'<span class="muted small">No approved investments recorded.</span>';
+
+return entries.map(([currency,amount])=>`
+<div style="margin-top:7px">
+<strong class="green">${displayMoney(amount,currency)}</strong>
+<span class="muted small">${esc(currency)}</span>
+</div>
+`).join('');
+}
 
 function animateBalance(elementId,target,currency='USD'){
-
 const element=document.getElementById(elementId);
-
 if(!element)return;
 
 if(!balanceVisible){
-
 element.textContent='••••••••';
 return;
-
 }
 
 const finalValue=Number(target||0);
-
-const duration=1100;
+const duration=900;
 const start=performance.now();
 
 element.classList.remove('counting');
-
 void element.offsetWidth;
-
 element.classList.add('counting');
 
 function frame(now){
-
 const progress=Math.min((now-start)/duration,1);
-
 const eased=1-Math.pow(1-progress,4);
 
-const current=finalValue*eased;
-
-element.textContent=formatMoney(current,currency);
+element.textContent=formatMoney(finalValue*eased,currency);
 
 if(progress<1){
-
 requestAnimationFrame(frame);
-
 }else{
-
 element.textContent=formatMoney(finalValue,currency);
-
 }
-
 }
 
 requestAnimationFrame(frame);
-
 }
 
-/* =========================================================
-   DASHBOARD RENDERING
-========================================================= */
+/* DASHBOARD */
 
 function renderAll(){
-
 const name=profile?.full_name||'Customer';
 
 document.getElementById('welcome').textContent=name+' 👋';
@@ -1473,37 +1326,30 @@ document.getElementById('profileName').textContent=name;
 document.getElementById('profileEmail').textContent=currentUser?.email||'';
 document.getElementById('fullName').value=name;
 
-document.getElementById('accountId').textContent=
-wallet?.account_number||'Account active';
-
-document.getElementById('primaryCurrency').textContent=
-wallet?.currency||'USD';
+document.getElementById('accountId').textContent=wallet?.account_number||'Account active';
+document.getElementById('primaryCurrency').textContent=wallet?.currency||'USD';
 
 const primaryBalance=getPrimaryBalance();
+const{total:totalUsd,missing}=getTotalUsdEquivalent();
 
-const totalUsd=getTotalUsdEquivalent();
+const noteEl=document.getElementById('usdTotalNote');
 
-const invested=investmentRows.reduce(
-(sum,x)=>sum+Number(x.principal_amount||0),
-0
-);
+if(missing.length){
+noteEl.textContent=`Excludes ${missing.join(', ')} (no active USD exchange rate configured).`;
+noteEl.classList.remove('hidden');
+}else{
+noteEl.classList.add('hidden');
+noteEl.textContent='';
+}
+
+const investmentTotals=getInvestmentTotals();
 
 animateBalance('balance',totalUsd,'USD');
+animateBalance('walletBalance',primaryBalance,wallet?.currency||'USD');
 
-animateBalance(
-'walletBalance',
-primaryBalance,
-wallet?.currency||'USD'
-);
-
-document.getElementById('investedAmount').textContent=
-formatMoney(invested,wallet?.currency||'USD');
-
-document.getElementById('portfolioValue').textContent=
-formatMoney(invested,wallet?.currency||'USD');
-
-document.getElementById('investmentTotal').textContent=
-formatMoney(invested,wallet?.currency||'USD');
+document.getElementById('investedAmount').innerHTML=formatCurrencyTotals(investmentTotals);
+document.getElementById('portfolioValue').innerHTML=formatCurrencyTotals(investmentTotals);
+document.getElementById('investmentTotal').innerHTML=formatCurrencyTotals(investmentTotals);
 
 renderWallets();
 renderTransactions(currentFilter);
@@ -1512,544 +1358,304 @@ renderInvestments();
 renderNotifications(notificationRows);
 renderConversionWalletOptions();
 renderConversionHistory();
+renderSupportTickets();
 
+const dot=document.getElementById('notificationDot');
+dot.classList.toggle('hidden',notificationRows.length===0);
 }
 
-/* =========================================================
-   BALANCE PRIVACY
-========================================================= */
-
 function toggleBalance(){
-
 balanceVisible=!balanceVisible;
 
 document.getElementById('eye').className=
-balanceVisible?
-'fa-regular fa-eye':
-'fa-regular fa-eye-slash';
+balanceVisible?'fa-regular fa-eye':'fa-regular fa-eye-slash';
 
 if(balanceVisible){
-
-animateBalance(
-'balance',
-getTotalUsdEquivalent(),
-'USD'
-);
-
-animateBalance(
-'walletBalance',
-getPrimaryBalance(),
-wallet?.currency||'USD'
-);
-
+animateBalance('balance',getTotalUsdEquivalent().total,'USD');
+animateBalance('walletBalance',getPrimaryBalance(),wallet?.currency||'USD');
 }else{
-
 document.getElementById('balance').textContent='••••••••';
 document.getElementById('walletBalance').textContent='••••••••';
-
 }
 
-renderWallets();
-renderConversionWalletOptions();
-
+renderAll();
 }
-
-/* =========================================================
-   NAVIGATION
-========================================================= */
 
 function navigate(page){
-
-document.querySelectorAll('.page').forEach(p=>
-p.classList.remove('active')
-);
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 
 document.getElementById(page)?.classList.add('active');
 
-document.querySelectorAll('.nav').forEach(n=>
-n.classList.remove('active')
-);
-
-const nav=[...document.querySelectorAll('.nav')].find(n=>
-n.getAttribute('onclick')?.includes("'"+page+"'")
-);
-
-if(nav)nav.classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>{
+n.classList.toggle('active',n.dataset.nav===page);
+});
 
 if(page==='convert'){
-
 renderConversionWalletOptions();
-
 updateConversionPreview();
-
 }
 
-if(page==='wallet'){
+if(page==='wallet')renderWallets();
 
-renderWallets();
-
+window.scrollTo({top:0,behavior:'smooth'});
 }
 
-window.scrollTo(0,0);
-
-}
-
-/* =========================================================
-   WALLETS
-========================================================= */
+/* WALLETS */
 
 function renderWallets(){
-
 const container=document.getElementById('walletList');
-
 if(!container)return;
 
 if(walletLoadError){
-
 container.innerHTML=`
-
 <div class="card">
-
-<i class="fa-solid fa-triangle-exclamation red"
-style="font-size:25px"></i>
-
+<i class="fa-solid fa-triangle-exclamation red" style="font-size:25px"></i>
 <h2 style="margin-top:15px">Wallet loading problem</h2>
-
-<p class="muted small" style="margin-top:10px;line-height:1.8">
-
-${esc(readableError(walletLoadError))}
-
-</p>
-
-<button class="btn primary full section"
-onclick="refreshAccount()">
-
-Retry wallet loading
-
-</button>
-
-</div>
-
-`;
-
+<p class="muted small" style="margin-top:10px;line-height:1.8">${esc(readableError(walletLoadError))}</p>
+<button class="btn primary full section" onclick="refreshAccount()">Retry wallet loading</button>
+</div>`;
 return;
-
 }
 
 if(!wallets.length){
-
 container.innerHTML=`
-
 <div class="empty">
-
-<i class="fa-solid fa-wallet gold"
-style="font-size:28px;margin-bottom:12px"></i>
-
-<br>
-
+<i class="fa-solid fa-wallet gold" style="font-size:28px;margin-bottom:12px"></i><br>
 No wallets are currently linked to this account.
-
-</div>
-
-`;
-
+</div>`;
 return;
-
 }
 
 container.innerHTML=wallets.map(w=>`
-
 <div class="wallet-card">
-
 <span class="currency-label">${esc(w.currency)}</span>
-
-<strong>
-
-${balanceVisible?
-formatMoney(w.available_balance,w.currency):
-'••••••••'}
-
-</strong>
-
-<p class="muted small">Available balance</p>
-
+<strong>${displayMoney(w.available_balance,w.currency)}</strong>
+<p class="muted small">Account: ${esc(w.account_number||'Pending')}</p>
 </div>
-
 `).join('');
-
 }
 
-async function refreshAccount(){
-
-if(loadingAccount)return;
-
-try{
-
-await loadAll();
-
-notify('Account information refreshed.');
-
-}catch(error){
-
-notify('Refresh failed: '+readableError(error));
-
-}
-
-}
-
-/* =========================================================
-   TRANSACTIONS
-========================================================= */
+/* TRANSACTIONS */
 
 function renderTransactions(filter='all'){
-
-const list=filter==='all'?
-transactions:
-transactions.filter(r=>r.direction===filter);
+const list=filter==='all'
+?transactions
+:transactions.filter(r=>r.direction===filter);
 
 const html=list.map(r=>{
-
 const credit=r.direction==='credit';
-
 const currency=r.currency||'USD';
 
-return `
-
+return`
 <div class="row">
-
 <div class="rowleft">
-
 <div class="rowicon">
-
 <i class="fa-solid ${credit?'fa-arrow-down':'fa-arrow-up'}"></i>
-
 </div>
-
 <div>
-
 <strong>${esc(r.description||r.transaction_type||'Transaction')}</strong>
-
-<small>
-${r.created_at?new Date(r.created_at).toLocaleString():'Date unavailable'}
-· ${esc(r.status||'posted')}
-</small>
-
+<small>${r.created_at?new Date(r.created_at).toLocaleString():'Date unavailable'} · Posted</small>
 </div>
-
 </div>
-
 <strong class="${credit?'green':'red'}">
-
-${credit?'+':'−'}${formatMoney(r.amount,currency)}
-
+${credit?'+':'−'}${displayMoney(r.amount,currency)}
 </strong>
-
-</div>
-
-`;
-
+</div>`;
 }).join('')||'<div class="empty">No posted transactions yet.</div>';
 
 document.getElementById('transactions').innerHTML=html;
 
-document.getElementById('recent').innerHTML=
-list.slice(0,3).map(r=>{
-
+document.getElementById('recent').innerHTML=list.slice(0,3).map(r=>{
 const credit=r.direction==='credit';
 
-return `
-
+return`
 <div class="row">
-
 <div>
-
 <strong>${esc(r.description||r.transaction_type||'Transaction')}</strong>
-
 <small>${r.created_at?new Date(r.created_at).toLocaleDateString():'Date unavailable'}</small>
-
 </div>
-
 <strong class="${credit?'green':'red'}">
-
-${credit?'+':'−'}${formatMoney(r.amount,r.currency||'USD')}
-
+${credit?'+':'−'}${displayMoney(r.amount,r.currency||'USD')}
 </strong>
-
-</div>
-
-`;
-
+</div>`;
 }).join('')||'<div class="empty">No activity yet.</div>';
-
 }
 
 function filterActivity(filter,button){
-
 currentFilter=filter;
 
-document.querySelectorAll('.tab').forEach(x=>
-x.classList.remove('active')
-);
-
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
 button.classList.add('active');
 
 renderTransactions(filter);
-
 }
 
-/* =========================================================
-   BENEFICIARIES
-========================================================= */
+/* BENEFICIARIES */
 
 function renderBeneficiaries(){
-
-document.getElementById('beneficiaryList').innerHTML=
-beneficiaries.map(b=>`
-
+document.getElementById('beneficiaryList').innerHTML=beneficiaries.map(b=>`
 <div class="row">
-
 <div>
-
 <strong>${esc(b.full_name)}</strong>
-
-<small>
-${esc(b.bank_name)} · ${esc(b.account_number)}
-</small>
-
+<small>${esc(b.bank_name)} · ${esc(b.account_number)}</small>
 </div>
-
-<button class="btn secondary"
-onclick="deleteBeneficiary('${esc(b.id)}')">
-
-Delete
-
-</button>
-
+<button class="btn secondary ben-del" type="button" data-id="${esc(b.id)}">Delete</button>
 </div>
-
 `).join('')||'<div class="empty">No beneficiaries saved.</div>';
-
 }
 
-/* =========================================================
-   INVESTMENTS
-========================================================= */
+document.getElementById('beneficiaryList').addEventListener('click',e=>{
+const btn=e.target.closest('.ben-del');
+if(btn?.dataset.id)deleteBeneficiary(btn.dataset.id);
+});
+
+/* INVESTMENTS */
 
 function renderInvestments(){
-
 const container=document.getElementById('plans');
 
 if(investmentLoadError){
-
 container.innerHTML=`
-
 <div class="card">
-
-<i class="fa-solid fa-circle-info gold"
-style="font-size:25px"></i>
-
+<i class="fa-solid fa-circle-info gold" style="font-size:25px"></i>
 <h2 style="margin-top:15px">Investment records unavailable</h2>
+<p class="muted small" style="margin-top:10px;line-height:1.8">${esc(investmentLoadError)} Your dashboard, wallets and transaction history still work.</p>
+</div>`;
+return;
+}
 
-<p class="muted small" style="margin-top:10px;line-height:1.8">
+const productsHtml=investmentProducts.length?`
+<div class="heading"><h2>Available products</h2></div>
 
-The investment records could not be loaded.
+${investmentProducts.map(p=>{
+const name=p.name||p.title||'Investment Product';
 
-Your dashboard, wallets and transaction history can still work.
-
-</p>
-
+return`
+<div class="row">
+<div style="flex:1">
+<strong>${esc(name)}</strong>
+<small>${esc(p.description||'Investment request option')}</small>
+<span class="status">${esc(p.currency||'USD')}</span>
+<button
+class="btn primary product-button"
+type="button"
+onclick="openInvestmentProduct('${esc(String(name).replace(/'/g,"&#39;"))}')">
+Request investment
+</button>
 </div>
+</div>`;
+}).join('')}
+`:'<div class="empty">No investment products are currently available.</div>';
 
+const requestsHtml=`
+<div class="heading section"><h2>Your investment requests</h2></div>
+
+${investmentRows.map(i=>`
+<div class="row">
+<div>
+<strong>${esc(i.plan_name||'Investment request')}</strong>
+<small>${esc(i.status||'pending')} · ${i.created_at?new Date(i.created_at).toLocaleDateString():'Date unavailable'}</small>
+</div>
+<strong>${displayMoney(i.amount??i.principal_amount??0,i.currency||wallet?.currency||'USD')}</strong>
+</div>
+`).join('')||'<div class="empty">No investment requests yet.</div>'}
 `;
 
-return;
-
+container.innerHTML=productsHtml+requestsHtml;
 }
 
-container.innerHTML=investmentRows.map(i=>`
-
-<div class="row">
-
-<div>
-
-<strong>${esc(i.plan_name||'Investment')}</strong>
-
-<small>
-
-${esc(i.status||'Recorded')}
-
-· ${i.created_at?new Date(i.created_at).toLocaleDateString():'Date unavailable'}
-
-</small>
-
-</div>
-
-<strong>
-
-${formatMoney(
-i.principal_amount,
-i.currency||wallet?.currency||'USD'
-)}
-
-</strong>
-
-</div>
-
-`).join('')||'<div class="empty">No investment records yet.</div>';
-
+function openInvestmentProduct(planName){
+openAction('investment',planName);
 }
 
-/* =========================================================
-   NOTIFICATIONS
-========================================================= */
+/* NOTIFICATIONS & SUPPORT */
 
 function renderNotifications(rows=[]){
-
-document.getElementById('notificationList').innerHTML=
-rows.map(n=>`
-
+document.getElementById('notificationList').innerHTML=rows.map(n=>`
 <div class="row">
-
 <div>
-
 <strong>${esc(n.title||'Notification')}</strong>
-
 <small>${esc(n.message||'')}</small>
-
 </div>
-
 <i class="fa-solid fa-bell gold"></i>
-
 </div>
-
 `).join('')||'<div class="empty">No notifications yet.</div>';
-
 }
 
-/* =========================================================
-   CURRENCY CONVERSION
-========================================================= */
+function renderSupportTickets(){
+const el=document.getElementById('supportHistory');
+if(!el)return;
+
+el.innerHTML=supportTickets.map(t=>`
+<div class="row">
+<div>
+<strong>${esc(t.subject||'Support ticket')}</strong>
+<small>${esc(t.message||'')} · ${t.created_at?new Date(t.created_at).toLocaleDateString():''}</small>
+</div>
+<span class="status">${esc(t.status||'open')}</span>
+</div>
+`).join('')||'';
+}
+
+/* CURRENCY CONVERSION */
 
 function renderConversionWalletOptions(){
-
 const source=document.getElementById('sourceWallet');
-
 const destination=document.getElementById('destinationWallet');
 
 if(!source||!destination)return;
 
 const previousSource=source.value;
-
 const previousDestination=destination.value;
 
 const options=wallets.map(w=>`
-
 <option value="${esc(w.id)}">
-
-${esc(w.currency)} · ${
-balanceVisible?
-formatMoney(w.available_balance,w.currency):
-'••••••••'
-}
-
+${esc(w.currency)} · ${displayMoney(w.available_balance,w.currency)}
 </option>
-
 `).join('');
 
-source.innerHTML=
-options||'<option value="">No wallets available</option>';
+source.innerHTML=options||'<option value="">No wallets available</option>';
+destination.innerHTML=options||'<option value="">No wallets available</option>';
 
-destination.innerHTML=
-options||'<option value="">No wallets available</option>';
+if(wallets.some(w=>w.id===previousSource))source.value=previousSource;
+if(wallets.some(w=>w.id===previousDestination))destination.value=previousDestination;
 
-if(wallets.some(w=>w.id===previousSource)){
-
-source.value=previousSource;
-
-}
-
-if(wallets.some(w=>w.id===previousDestination)){
-
-destination.value=previousDestination;
-
-}
-
-if(!source.value&&wallets.length){
-
-source.value=wallets[0].id;
-
-}
-
-if(!destination.value&&wallets.length>1){
-
-destination.value=wallets[1].id;
-
-}
+if(!source.value&&wallets.length)source.value=wallets[0].id;
+if(!destination.value&&wallets.length>1)destination.value=wallets[1].id;
 
 updateConversionPreview();
-
 }
 
 function getSelectedWallets(){
-
 const sourceId=document.getElementById('sourceWallet').value;
-
 const destinationId=document.getElementById('destinationWallet').value;
 
 return{
-
 source:wallets.find(w=>w.id===sourceId),
-
 destination:wallets.find(w=>w.id===destinationId)
-
 };
-
 }
 
 function updateConversionPreview(){
-
 const rateBox=document.getElementById('conversionRate');
-
 const output=document.getElementById('conversionOutput');
-
 const currencyLabel=document.getElementById('conversionCurrency');
 
 if(!rateBox||!output)return;
 
-const {source,destination}=getSelectedWallets();
-
-const amount=Number(
-document.getElementById('sourceAmount').value||0
-);
+const{source,destination}=getSelectedWallets();
+const amount=Number(document.getElementById('sourceAmount').value||0);
 
 if(!source||!destination){
-
 rateBox.textContent='Create or select your wallets first.';
-
 output.textContent='0.00';
-
 return;
-
 }
 
-if(source.id===destination.id){
-
-rateBox.textContent='Choose two different wallets.';
-
-output.textContent=formatMoney(0,destination.currency);
-
+if(source.id===destination.id||source.currency===destination.currency){
+rateBox.textContent='Choose two wallets with different currencies.';
+output.textContent=displayMoney(0,destination.currency);
 return;
-
-}
-
-if(source.currency===destination.currency){
-
-rateBox.textContent='Choose wallets with different currencies.';
-
-output.textContent=formatMoney(0,destination.currency);
-
-return;
-
 }
 
 currencyLabel.textContent=destination.currency;
@@ -2060,104 +1666,43 @@ r.target_currency===destination.currency
 );
 
 if(!rate){
-
 rateBox.innerHTML=`
-
-<span class="gold">Exchange rate unavailable.</span>
-
-<br>
-
+<span class="gold">Exchange rate unavailable.</span><br>
 No active ${esc(source.currency)} → ${esc(destination.currency)} rate has been configured.
-
 `;
-
-output.textContent=formatMoney(0,destination.currency);
-
+output.textContent=displayMoney(0,destination.currency);
 return;
-
 }
 
 const rateValue=Number(rate.rate);
-
-const received=amount>0?
-Math.round(amount*rateValue*100)/100:
-0;
+const received=amount>0?Math.round(amount*rateValue*100)/100:0;
 
 rateBox.innerHTML=`
-
-<strong>AVAILABLE EXCHANGE RATE</strong>
-
-<br>
-
-1 ${esc(source.currency)} = ${rateValue} ${esc(destination.currency)}
-
-<br>
-
-<span class="muted">
-
-Available balance:
-
-${balanceVisible?
-formatMoney(source.available_balance,source.currency):
-'••••••••'}
-
-</span>
-
+<strong>AVAILABLE EXCHANGE RATE</strong><br>
+1 ${esc(source.currency)} = ${rateValue} ${esc(destination.currency)}<br>
+<span class="muted">Available balance: ${displayMoney(source.available_balance,source.currency)}</span>
 `;
 
-output.textContent=formatMoney(received,destination.currency);
-
+output.textContent=displayMoney(received,destination.currency);
 }
 
 async function submitConversion(){
-
 const button=document.getElementById('convertButton');
+const{source,destination}=getSelectedWallets();
+const amount=Number(document.getElementById('sourceAmount').value);
 
-const {source,destination}=getSelectedWallets();
+if(!source||!destination)return notify('Select both wallets.');
 
-const amount=Number(
-document.getElementById('sourceAmount').value
-);
-
-if(!source||!destination){
-
-notify('Select both wallets.');
-
-return;
-
+if(source.id===destination.id||source.currency===destination.currency){
+return notify('Wallet currencies must be different.');
 }
 
-if(source.id===destination.id){
-
-notify('Choose two different wallets.');
-
-return;
-
-}
-
-if(source.currency===destination.currency){
-
-notify('Wallet currencies must be different.');
-
-return;
-
-}
-
-if(!Number.isFinite(amount)||amount<=0||
-Math.round(amount*100)!==amount*100){
-
-notify('Enter a valid amount with no more than two decimal places.');
-
-return;
-
+if(!isValidTwoDecimalAmount(amount)){
+return notify('Enter a valid amount with no more than two decimal places.');
 }
 
 if(amount>Number(source.available_balance)){
-
-notify('Insufficient wallet balance.');
-
-return;
-
+return notify('Insufficient wallet balance.');
 }
 
 const rate=exchangeRates.find(r=>
@@ -2165,681 +1710,377 @@ r.base_currency===source.currency&&
 r.target_currency===destination.currency
 );
 
-if(!rate){
+if(!rate)return notify('No active exchange rate is available for this pair.');
 
-notify('No active exchange rate is available for this pair.');
-
-return;
-
-}
-
-if(!confirm(
-`Convert ${formatMoney(amount,source.currency)} to ${destination.currency}?`
-)){
-
-return;
-
-}
+if(!confirm(`Convert ${formatMoney(amount,source.currency)} to ${destination.currency}?`))return;
 
 button.disabled=true;
-
 button.textContent='Processing conversion...';
 
 try{
-
-const {data,error}=await db.rpc(
-'customer_convert_currency',
-{
+const{data,error}=await db.rpc('customer_convert_currency',{
 p_source_wallet_id:source.id,
 p_destination_wallet_id:destination.id,
 p_source_amount:amount
-}
-);
+});
 
 if(error)throw error;
-
-if(data?.success===false){
-
-throw new Error(data.message||'Conversion failed.');
-
-}
+if(data?.success===false)throw new Error(data.message||'Conversion failed.');
 
 document.getElementById('sourceAmount').value='';
 
 await loadAll();
 
 notify('Currency conversion completed successfully.');
-
 navigate('convert');
 
 }catch(error){
-
 console.error('Growthmax conversion error:',error);
-
 notify(readableError(error));
 
 }finally{
-
 button.disabled=false;
-
 button.textContent='Convert currency';
-
 }
-
 }
 
 function renderConversionHistory(){
-
 const container=document.getElementById('conversionHistory');
-
 if(!container)return;
 
 container.innerHTML=conversionHistory.map(c=>`
-
 <div class="row">
-
 <div>
-
 <strong>
-
-${formatMoney(c.source_amount,c.source_currency)}
-
+${displayMoney(c.source_amount,c.source_currency)}
 →
-
-${formatMoney(c.destination_amount,c.destination_currency)}
-
+${displayMoney(c.destination_amount,c.destination_currency)}
 </strong>
-
 <small>
-
-Rate: ${esc(c.exchange_rate)}
-
-· ${c.created_at?new Date(c.created_at).toLocaleString():'Date unavailable'}
-
+Rate: ${esc(c.exchange_rate)} ·
+${c.created_at?new Date(c.created_at).toLocaleString():'Date unavailable'}
 </small>
-
 </div>
-
 <span class="status">Completed</span>
-
 </div>
-
 `).join('')||'<div class="empty">No currency conversions yet.</div>';
-
 }
 
-/* =========================================================
-   REQUESTS
-========================================================= */
+/* REQUESTS */
 
-function openAction(type){
-
+function openAction(type,planName=''){
 let fields='';
 
 if(['deposit','withdrawal','transfer','bill','investment'].includes(type)){
 
 fields=`
-
 <p class="muted small">
-
 This submits a request for review. It does not move funds or execute a payment.
-
 </p>
 
 <div class="field">
-
 <label>SELECT WALLET</label>
-
 <select id="requestWallet">
-
 ${wallets.map(w=>`
-
-<option value="${esc(w.id)}">
-
-${esc(w.currency)} · ${balanceVisible?
-formatMoney(w.available_balance,w.currency):
-'••••••••'}
-
+<option value="${esc(w.id)}" ${w.id===wallet?.id?'selected':''}>
+${esc(w.currency)} · ${displayMoney(w.available_balance,w.currency)}
 </option>
-
 `).join('')}
-
 </select>
-
 </div>
 
 <div class="field">
-
 <label>AMOUNT</label>
-
-<input id="reqAmount"
-type="number"
-min="0.01"
-step="0.01"
-placeholder="Enter amount">
-
+<input id="reqAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
 </div>
 
 ${type==='transfer'?`
-
 <div class="field">
-
 <label>RECIPIENT ACCOUNT</label>
+<input id="reqRecipient" placeholder="Recipient account number">
+</div>`:''}
 
-<input id="reqRecipient"
-placeholder="Recipient account number">
-
-</div>
-
-`:''}
+${type==='bill'?`
+<div class="field">
+<label>BILLER / SERVICE</label>
+<input id="reqBiller" placeholder="Enter biller or service name">
+</div>`:''}
 
 ${type==='investment'?`
-
 <div class="field">
-
 <label>PLAN NAME</label>
-
-<input id="reqPlan"
-placeholder="Investment plan">
-
-</div>
-
-`:''}
+<input id="reqPlan" value="${esc(planName)}" placeholder="Investment plan">
+</div>`:''}
 
 <div class="field">
-
 <label>NOTE (OPTIONAL)</label>
-
-<input id="reqNote"
-placeholder="Add a note">
-
+<input id="reqNote" placeholder="Add a note">
 </div>
 
-<button class="btn primary full"
-id="requestSubmitButton"
-onclick="submitRequest('${type}')">
-
+<button class="btn primary full" id="requestSubmitButton" type="button" onclick="submitRequest('${type}')">
 Submit request
-
 </button>
-
 `;
 
 }else if(type==='beneficiary'){
 
 fields=`
-
-<div class="field">
-
-<label>FULL NAME</label>
-
-<input id="benName" placeholder="Recipient name">
-
-</div>
-
-<div class="field">
-
-<label>BANK NAME</label>
-
-<input id="benBank" placeholder="Bank name">
-
-</div>
-
-<div class="field">
-
-<label>ACCOUNT NUMBER</label>
-
-<input id="benAccount" placeholder="Account number">
-
-</div>
-
-<button class="btn primary full" onclick="saveBeneficiary()">
-
-Save beneficiary
-
-</button>
-
+<div class="field"><label>FULL NAME</label><input id="benName" placeholder="Recipient name"></div>
+<div class="field"><label>BANK NAME</label><input id="benBank" placeholder="Bank name"></div>
+<div class="field"><label>ACCOUNT NUMBER</label><input id="benAccount" placeholder="Account number"></div>
+<button class="btn primary full" type="button" onclick="saveBeneficiary()">Save beneficiary</button>
 `;
-
 }
 
 document.getElementById('modalTitle').textContent=({
-
 deposit:'Deposit request',
 withdrawal:'Withdrawal request',
 transfer:'Transfer request',
 bill:'Bill payment request',
 investment:'Investment request',
 beneficiary:'Add beneficiary'
-
 })[type]||type;
 
 document.getElementById('modalContent').innerHTML=fields;
-
 document.getElementById('modal').classList.add('show');
-
 }
 
 function closeModal(){
-
 document.getElementById('modal').classList.remove('show');
-
 }
-
-/*
-Money requests use the existing database columns:
-user_id, wallet_id, request_type, amount,
-currency, payment_method, status, reference,
-notes, reviewed_at, created_at.
-
-The application does not write directly to wallet balances.
-*/
 
 async function submitRequest(type){
-
 const button=document.getElementById('requestSubmitButton');
+const amount=Number(document.getElementById('reqAmount')?.value);
 
-const amount=Number(
-document.getElementById('reqAmount')?.value
+const selectedWallet=wallets.find(w=>
+w.id===document.getElementById('requestWallet')?.value
 );
 
-const selectedWalletId=
-document.getElementById('requestWallet')?.value;
+if(!selectedWallet)return notify('Select a valid wallet.');
 
-const selectedWallet=
-wallets.find(w=>w.id===selectedWalletId);
-
-if(!selectedWallet){
-
-notify('Select a valid wallet.');
-
-return;
-
+if(!isValidTwoDecimalAmount(amount)){
+return notify('Enter a valid amount with no more than two decimal places.');
 }
 
-if(!Number.isFinite(amount)||amount<=0){
+if(!currentUser?.id)return notify('Your session has expired. Sign in again.');
 
-notify('Enter a valid amount.');
+const note=document.getElementById('reqNote')?.value.trim()||'';
+const recipientAccount=document.getElementById('reqRecipient')?.value.trim()||'';
+const planName=document.getElementById('reqPlan')?.value.trim()||'';
+const biller=document.getElementById('reqBiller')?.value.trim()||'';
 
-return;
-
-}
-
-if(Math.round(amount*100)!==amount*100){
-
-notify('Amount cannot have more than two decimal places.');
-
-return;
-
-}
-
-if(!currentUser?.id){
-
-notify('Your session has expired. Sign in again.');
-
-return;
-
-}
-
-const note=
-document.getElementById('reqNote')?.value.trim()||'';
-
-if(type==='transfer'&&!document.getElementById('reqRecipient')?.value.trim()){
-
-notify('Enter the recipient account number.');
-
-return;
-
-}
-
-if(type==='investment'&&!document.getElementById('reqPlan')?.value.trim()){
-
-notify('Enter an investment plan name.');
-
-return;
-
-}
-
-const details={
-
-note,
-
-recipient_account:
-document.getElementById('reqRecipient')?.value.trim()||'',
-
-plan_name:
-document.getElementById('reqPlan')?.value.trim()||''
-
-};
+if(type==='transfer'&&!recipientAccount)return notify('Enter the recipient account number.');
+if(type==='investment'&&!planName)return notify('Enter an investment plan name.');
+if(type==='bill'&&!biller)return notify('Enter the biller or service name.');
 
 if(button){
-
 button.disabled=true;
-
 button.textContent='Submitting...';
-
 }
 
 try{
-
 let result;
 
 if(type==='deposit'||type==='withdrawal'){
 
 result=await db.from('money_requests').insert({
-
 user_id:currentUser.id,
-
 wallet_id:selectedWallet.id,
-
 request_type:type,
-
 amount,
-
 currency:selectedWallet.currency||'USD',
+status:'pending'
+});
 
-notes:note||null
+}else if(type==='investment'){
 
+result=await db.from('investment_requests').insert({
+user_id:currentUser.id,
+wallet_id:selectedWallet.id,
+plan_name:planName,
+amount,
+currency:selectedWallet.currency||'USD',
+notes:note||null,
+status:'pending'
 });
 
 }else{
 
-/*
-Transfer, bill and investment requests are kept in
-the separate action_requests table.
-
-These requests do not post ledger transactions.
-*/
-
 result=await db.from('action_requests').insert({
-
 user_id:currentUser.id,
-
 request_type:type,
-
 amount,
-
 currency:selectedWallet.currency||'USD',
-
-details,
-
+details:{
+note,
+recipient_account:recipientAccount,
+plan_name:planName,
+biller
+},
 status:'pending'
-
 });
 
 }
 
-if(result.error){
-
-throw result.error;
-
-}
+if(result.error)throw result.error;
 
 closeModal();
 
 notify('Your request was submitted for review. No funds were moved.');
 
+await loadAll();
+
 }catch(error){
-
 console.error('Growthmax request submission error:',error);
-
 notify(readableError(error));
 
 }finally{
-
 if(button){
-
 button.disabled=false;
-
 button.textContent='Submit request';
-
+}
+}
 }
 
-}
-
-}
-
-/* =========================================================
-   BENEFICIARY MANAGEMENT
-========================================================= */
+/* BENEFICIARY MANAGEMENT */
 
 async function saveBeneficiary(){
-
-const full_name=
-document.getElementById('benName').value.trim();
-
-const bank_name=
-document.getElementById('benBank').value.trim();
-
-const account_number=
-document.getElementById('benAccount').value.trim();
+const full_name=document.getElementById('benName').value.trim();
+const bank_name=document.getElementById('benBank').value.trim();
+const account_number=document.getElementById('benAccount').value.trim();
 
 if(!full_name||!bank_name||!account_number){
-
-notify('Complete all beneficiary fields.');
-
-return;
-
+return notify('Complete all beneficiary fields.');
 }
 
-const {error}=await db.from('beneficiaries').insert({
+if(beneficiaries.some(b=>
+String(b.account_number).trim()===account_number
+)){
+return notify('This beneficiary account is already saved.');
+}
 
+const{error}=await db.from('beneficiaries').insert({
 user_id:currentUser.id,
-
 full_name,
-
 bank_name,
-
 account_number
-
 });
 
-if(error){
-
-notify(readableError(error));
-
-return;
-
-}
+if(error)return notify(readableError(error));
 
 closeModal();
 
 await loadAll();
 
 notify('Beneficiary saved.');
-
 }
 
 async function deleteBeneficiary(id){
-
 if(!confirm('Delete this beneficiary?'))return;
 
-const {error}=await db.from('beneficiaries')
+const{error}=await db.from('beneficiaries')
 .delete()
 .eq('id',id)
 .eq('user_id',currentUser.id);
 
-if(error){
-
-notify(readableError(error));
-
-return;
-
-}
+if(error)return notify(readableError(error));
 
 await loadAll();
 
 notify('Beneficiary deleted.');
-
 }
 
-/* =========================================================
-   PROFILE MANAGEMENT
-========================================================= */
+/* PROFILE MANAGEMENT */
 
 async function saveProfile(){
+const full_name=document.getElementById('fullName').value.trim();
 
-const full_name=
-document.getElementById('fullName').value.trim();
-
-if(!full_name){
-
-notify('Enter your name.');
-
-return;
-
-}
+if(!full_name)return notify('Enter your name.');
 
 const profileData={
-
 user_id:currentUser.id,
-
 full_name,
-
 email:currentUser.email,
-
 updated_at:new Date().toISOString()
-
 };
 
-const {
-data:existingProfile,
-error:lookupError
-}=await db.from('profiles')
+const{data:existingProfile,error:lookupError}=await db
+.from('profiles')
 .select('user_id')
 .eq('user_id',currentUser.id)
 .maybeSingle();
 
-if(lookupError){
+if(lookupError)return notify(readableError(lookupError));
 
-notify(readableError(lookupError));
-
-return;
-
-}
-
-let saveResult;
-
-if(existingProfile){
-
-saveResult=await db.from('profiles')
+const saveResult=existingProfile
+?await db.from('profiles')
 .update({
-
 full_name,
-
 email:currentUser.email,
-
 updated_at:profileData.updated_at
-
 })
-.eq('user_id',currentUser.id);
+.eq('user_id',currentUser.id)
 
-}else{
+:await db.from('profiles').insert(profileData);
 
-saveResult=await db.from('profiles')
-.insert(profileData);
-
-}
-
-if(saveResult.error){
-
-notify(readableError(saveResult.error));
-
-return;
-
-}
+if(saveResult.error)return notify(readableError(saveResult.error));
 
 profile={...profile,...profileData};
 
 renderAll();
 
 notify('Profile saved.');
-
 }
 
-/* =========================================================
-   SUPPORT
-========================================================= */
+/* SUPPORT */
 
 async function sendSupport(){
+const message=document.getElementById('supportMessage').value.trim();
 
-const message=
-document.getElementById('supportMessage').value.trim();
+if(!message)return notify('Enter a message.');
 
-if(!message){
-
-notify('Enter a message.');
-
-return;
-
-}
-
-const {error}=await db.from('support_messages').insert({
-
+const{error}=await db.from('support_tickets').insert({
 user_id:currentUser.id,
-
-message
-
+subject:'Customer Support Request',
+message,
+status:'open'
 });
 
-if(error){
-
-notify(readableError(error));
-
-return;
-
-}
+if(error)return notify(readableError(error));
 
 document.getElementById('supportMessage').value='';
 
-notify('Message sent to support.');
+await loadAll();
 
+notify('Message sent to support.');
 }
 
-/* =========================================================
-   PASSWORD RESET
-========================================================= */
+/* PASSWORD RESET */
 
 async function resetPassword(){
+if(!currentUser?.email)return notify('Your email address is unavailable.');
 
-const {error}=await db.auth.resetPasswordForEmail(
-
+const{error}=await db.auth.resetPasswordForEmail(
 currentUser.email,
-
-{
-redirectTo:GROWTHMAX_URL
-}
-
+{redirectTo:GROWTHMAX_URL}
 );
 
-notify(
-error?
-readableError(error):
-'Password reset email sent.'
-);
-
+notify(error?readableError(error):'Password reset email sent.');
 }
 
-/* =========================================================
-   TRANSACTION STATEMENT
-========================================================= */
+/* STATEMENTS */
+
+function csvSafe(val){
+const s=String(val??'');
+const neutralized=/^[=+\-@\t\r]/.test(s)?"'"+s:s;
+return'"'+neutralized.replace(/"/g,'""')+'"';
+}
 
 function downloadStatement(){
-
 const rows=[
-
-[
-'Date',
-'Transaction Type',
-'Direction',
-'Currency',
-'Description',
-'Amount',
-'Status'
-],
-
+['Date','Transaction Type','Direction','Currency','Description','Amount','Status'],
 ...transactions.map(t=>[
-
 t.created_at,
 t.transaction_type,
 t.direction,
@@ -2847,82 +2088,58 @@ t.currency,
 t.description,
 t.amount,
 t.status
-
 ])
-
 ];
 
-const csv=rows.map(r=>
+const csv=rows.map(r=>r.map(csvSafe).join(',')).join('\n');
 
-r.map(v=>
-'"'+String(v??'').replace(/"/g,'""')+'"'
-).join(',')
-
-).join('\n');
-
-const blob=new Blob(
-[csv],
-{type:'text/csv;charset=utf-8;'}
-);
-
+const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
 const url=URL.createObjectURL(blob);
 
 const a=document.createElement('a');
-
 a.href=url;
-
 a.download='growthmax-statement.csv';
 
 document.body.appendChild(a);
-
 a.click();
-
 a.remove();
 
 setTimeout(()=>URL.revokeObjectURL(url),1000);
-
 }
 
-/* =========================================================
-   AUTH STATE LISTENER
-========================================================= */
+/* AUTH STATE LISTENER */
 
+/*
+Do not await database operations directly inside onAuthStateChange.
+Supabase can hold its auth lock while the callback is running.
+*/
 db.auth.onAuthStateChange((event,session)=>{
 
 if(event==='SIGNED_OUT'){
 
-currentUser=null;
-
-wallet=null;
-wallets=[];
-profile=null;
-transactions=[];
-beneficiaries=[];
-investmentRows=[];
-exchangeRates=[];
-conversionHistory=[];
-notificationRows=[];
-
-lastLoadedUserId=null;
+clearAccountData();
 
 document.getElementById('app').classList.add('hidden');
-
 document.getElementById('authScreen').classList.remove('hidden');
 
-}else if(event==='SIGNED_IN'&&session?.user){
+return;
+}
+
+if(event==='SIGNED_IN'&&session?.user){
 
 currentUser=session.user;
+
+setTimeout(()=>{
+if(document.getElementById('app').classList.contains('hidden')){
+showApp();
+}
+},0);
 
 }
 
 });
 
-/* =========================================================
-   START APPLICATION
-========================================================= */
-
 boot();
-
 </script>
 </body>
 </html>
